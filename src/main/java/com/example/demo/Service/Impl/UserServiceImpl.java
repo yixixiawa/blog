@@ -1,0 +1,11 @@
+package com.example.demo.Service.Impl;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.example.demo.Bean.User;
+import com.example.demo.Mapper.UserMapper;
+import com.example.demo.Service.UserService;
+import org.springframework.stereotype.Service;
+
+@Service
+public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
+}

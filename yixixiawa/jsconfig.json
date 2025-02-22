@@ -1,0 +1,10 @@
+// filepath: /d:/blog/blog-main/yixixiawa/jsconfig.json
+{
+    "compilerOptions": {
+      "baseUrl": ".",
+      "paths": {
+        "@/*": ["src/*"]
+      }
+    },
+    "include": ["src/**/*"]
+  }
