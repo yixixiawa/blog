@@ -21,6 +21,7 @@
 <script setup lang="ts">
 import { ref } from "vue"
 
+
 // 切换主题
 const theme = ref('light')
 // 切换主题触发器
@@ -30,6 +31,9 @@ function switchTheme() {
 }
 
 const home = ref("home")
+
+
+
 
 const content = ref([
     {
@@ -59,23 +63,28 @@ const content = ref([
     position: absolute
     width: 100%
     height: 100%
-    color: white // 亮色主题下的文字颜色
+    color: black // 亮色主题下的文字颜色
     transition: all 0.5s
-    
+    a
+        text-decoration: none
+        color: rgba(30, 30, 30, 1) // 亮色主题下的文字颜色
     
 
 .dark
     padding: 20px
     // 图片路径随机预设？
-    background-image: url("@/bgimage/dark/darkimg2.jpg")
+    background-image: url("@/bgimage/dark/darkimg.jpg")
     background-position: center center
     background-size: cover
     background-attachment: fixed
     position: absolute
     width: 100%
     height: 100%
-    color: rgba(155, 230, 230, 1) // 暗色主题下的文字颜色
+    color: rgba(255, 255, 255, 1) // 暗色主题下的文字颜色
     transition: all 0.5s
+    a
+        text-decoration: none
+        color: rgba(255, 255, 255, 1) // 暗色主题下的文字颜色
 
 // 毛玻璃效果
 .home

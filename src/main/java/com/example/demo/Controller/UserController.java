@@ -1,14 +1,12 @@
 package com.example.demo.Controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.example.demo.Bean.Result;
 import com.example.demo.Bean.User;
 import com.example.demo.Service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+import org.springframework.web.bind.annotation.*;
+import com.example.demo.Utils.sha256;
 
 @RestController
 @RequestMapping("/user")
@@ -17,36 +15,37 @@ public class UserController {
     @Autowired
     private UserService userService;
 
-    @RequestMapping("/get")
-    public Result register(User user) {
-//        获取user参数
-//        user密码sha256加密
+    @PostMapping("/register")
 
-        return Result.fail("注册失败");
+    public Result register(@RequestBody User user) {
+        // 获取user参数
+        // user密码sha256加密
+        user.setPassword(sha256.encrypt(user.getPassword()));
+        userService.save(user);
+        // 这里继续处理注册逻辑...
+
+        return Result.success("注册成功");
     }
-//    sha256加密算法
 
-    public static String sha256(String str) {
-        try {
-            MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
-            messageDigest.update(str.getBytes());
-            byte[] bytes = messageDigest.digest();
-            StringBuilder stringBuilder = new StringBuilder();
-            for (byte b : bytes) {
-                String hex = Integer.toHexString(b & 0xff);
-                if (hex.length() == 1) {
-                    stringBuilder.append("0");
-                }
-                stringBuilder.append(hex);
-            }
-            return stringBuilder.toString();
-        } catch (NoSuchAlgorithmException e) {
-            e.printStackTrace();
-            return null;
+//    登录出现401错误，无法验证用户登录信息
+    @GetMapping("/login")
+    public Result login(@RequestBody User user) {
+        if (user == null || user.getPassword() == null) {
+            return Result.fail("Login failed, please ensure all information is complete");
         }
+        // Encrypt the input password
+        String encryptedPassword = sha256.encrypt(user.getPassword());
+        // Create a query wrapper with the encrypted password
+        QueryWrapper<User> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("username", user.getUsername());
+        queryWrapper.eq("password", encryptedPassword);
+        // Fetch the user from the database
+        User userFromDb = userService.getOne(queryWrapper);
+        if (userFromDb == null) {
+            return Result.fail("Login failed, username or password is incorrect");
+        }
+        return Result.success("Login successful", userFromDb);
     }
-
-
 }
 
 

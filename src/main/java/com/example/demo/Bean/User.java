@@ -8,8 +8,11 @@ import lombok.Data;
 @Data
 @TableName("user")
 public class User {
+
     @TableId(value = "user_id", type = IdType.AUTO )
-    private int userId;
-    private String name;
+    private Integer userId;
+
+    private String username;
+
     private String password;
 }

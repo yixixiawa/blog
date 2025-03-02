@@ -9,11 +9,13 @@ import lombok.Data;
 @TableName(value = "content")
 public class Content {
     @TableId(value = "id", type = IdType.AUTO )
-    private int contentId;
+    private Integer id;
     private String createTime;
     private String updateTime;
     private String content;
     private String title;
     private int viewCount;
+
+    private Integer userId;
 
 }
