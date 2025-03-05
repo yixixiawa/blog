@@ -1,6 +1,6 @@
 import home from "@/view/Home.vue";
 import Detail from "@/view/Detail.vue";
-import userlogin from "@/view/userlogin.vue";
+import user from "@/view/backside/user.vue";
 import { createRouter, createWebHistory } from "vue-router";
 
 
@@ -17,7 +17,10 @@ const routes: any = [{
   {
     path: '/login',
     name: 'login',
-    component: userlogin,
+    component: user,
+  },{
+    path:'/backside'
+
   }
 ];
 

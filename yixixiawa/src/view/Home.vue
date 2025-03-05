@@ -22,11 +22,12 @@
 import { ref } from "vue"
 
 
+
+
 // 切换主题
 const theme = ref('light')
 // 切换主题触发器
 function switchTheme() {
-    console.log(theme.value);
     theme.value = theme.value === 'light' ? 'dark' : 'light'
 }
 
