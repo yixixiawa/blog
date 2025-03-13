@@ -8,8 +8,7 @@
             <!-- 首页该展示的东西 -->
 
             <div v-for="item in content" :key="item.title" class="content">
-                <router-link
-                    :to="{ name: 'Detail', params: { data: item.data, title: item.title, content: item.content } }">
+                <router-link :to="{ name: 'Detail', params: { data: item.data, title: item.title, content: item.content } }">
                     <h2>[{{ item.data }}] -- {{ item.title }}</h2>
                     <p>{{ item.content }}</p>
                 </router-link>

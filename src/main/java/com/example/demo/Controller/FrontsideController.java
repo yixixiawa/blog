@@ -26,8 +26,4 @@ public class FrontsideController {
         return Result.success(contentService.listObjs());
     }
 
-
-
-
-
 }

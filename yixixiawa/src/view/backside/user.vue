@@ -15,6 +15,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { login } from '@/script/axios.ts';
+import router from "../../script/router.ts";
 
 const username = ref('');
 const password = ref('');
@@ -24,10 +25,9 @@ const handleSubmit = async (event: Event) => {
   try {
     const response = await login({ username: username.value, password: password.value });
     console.log('Login successful:', response.data);
-    // Handle successful login (e.g., redirect to another page)
+    await router.push('/backside');
   } catch (error) {
     console.error('Login failed:', error);
-    // Handle login failure (e.g., show an error message)
   }
 };
 </script>

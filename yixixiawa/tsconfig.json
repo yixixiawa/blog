@@ -2,12 +2,28 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": [
+        "src/*"
+      ]
     }
   },
-  "files": [],
+  //  报错主要原因没添加这个
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.vue"
+  ],
+  "exclude": [
+    "node_modules"
+  ],
+  //  报错主要原因没添加这个
   "references": [
-    { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" }
+    {
+      "path": "./tsconfig.app.json",
+      "composite": true
+    },
+    {
+      "path": "./tsconfig.node.json",
+      "composite": true
+    }
   ]
 }
