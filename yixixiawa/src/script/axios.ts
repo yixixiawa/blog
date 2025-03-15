@@ -1,43 +1,38 @@
-import axios, { AxiosInstance } from 'axios';
+import axios, { type AxiosInstance } from 'axios';
+import { ElMessage } from 'element-plus';
+import router from './router';
 
 // Create an Axios instance with a base URL
 const apiClient: AxiosInstance = axios.create({
-    baseURL: 'http://127.0.0.1:8080',
+    baseURL: 'http://127.0.0.1:8080/api',
     headers: {
         'Content-Type': 'application/json',
     },
 });
 
-// Define TypeScript interfaces for request data
-interface ContentData {
-    data: string;
-    title: string;
-    content: string;
-}
+// 添加请求拦截器
+apiClient.interceptors.request.use(config => {
+    const token = localStorage.getItem('token');
+    if (token) {
+        config.headers['Authorization'] = `Bearer ${token}`;
+    }
+    return config;
+}, error => {
+    return Promise.reject(error);
+});
 
-interface UserData {
-    username: string;
-    password: string;
-}
+// 添加响应拦截器
+apiClient.interceptors.response.use(
+    response => response,
+    error => {
+        if (error.response?.status === 401) {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            router.push('/login');
+            ElMessage.error('登录已过期，请重新登录');
+        }
+        return Promise.reject(error);
+    }
+);
 
-// Function to get content data
-const getContentData = () => {
-    return apiClient.get('/content/getData');
-};
-
-// Function to post content data
-const postContentData = (data: ContentData) => {
-    return apiClient.post('/content/postData', data);
-};
-
-// Function to login
-const login = (data: UserData) => {
-    return apiClient.post('/user/login', data);
-};
-
-// Function to register
-const register = (data: UserData) => {
-    return apiClient.post('/user/register', data);
-};
-
-export { getContentData, postContentData, login, register };
+export default apiClient;

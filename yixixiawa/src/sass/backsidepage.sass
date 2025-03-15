@@ -1,0 +1,95 @@
+
+.backside-container
+    min-height: 100vh
+    background-image: url("@/bgimage/light/lightimg.jpg")
+    background-size: cover
+    background-position: center
+    background-attachment: fixed
+
+.header
+    display: flex
+    justify-content: space-between
+    align-items: center
+    padding: 0 20px
+    background: rgba(255, 255, 255, 0.1)
+    backdrop-filter: blur(10px)
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2)
+    height: 60px
+
+.header-left
+    display: flex
+    align-items: center
+    gap: 20px
+h1
+    margin: 0
+    color: black
+    font-size: 20px
+    font-weight: 500
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3)
+
+.nav-menu
+    background: transparent
+    border: none
+:deep(.el-menu-item)
+    color: #fff
+    &:hover, &.is-active
+        background: rgba(255, 255, 255, 0.1)
+        color: #409EFF
+
+.header-right
+.user-info
+    display: flex
+    align-items: center
+    gap: 8px
+    color: #fff
+    cursor: pointer
+    padding: 5px 10px
+    border-radius: 4px
+    transition: all 0.3s
+    &:hover
+        background: rgba(255, 255, 255, 0.1)
+
+.main-content
+    padding: 20px
+    min-height: calc(100vh - 60px)
+
+:deep(.el-dropdown-menu)
+    background: rgba(255, 255, 255, 0.9)
+    backdrop-filter: blur(10px)
+    border: 1px solid rgba(255, 255, 255, 0.2)
+    border-radius: 8px
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1)
+
+:deep(.el-dropdown-menu__item)
+    display: flex
+    align-items: center
+    gap: 8px
+    &:hover
+        background: rgba(64, 158, 255, 0.1)
+
+.fade-enter-active,
+.fade-leave-active
+    transition: opacity 0.3s ease
+
+.fade-enter-from,
+.fade-leave-to
+    opacity: 0
+
+@media screen and (max-width: 768px)
+.header
+    padding: 0 10px
+.header-left
+    h1
+        font-size: 18px
+.main-content
+    padding: 10px
+
+@media screen and (max-width: 480px)
+.header-left
+    h1
+        font-size: 16px
+.nav-menu
+    :deep(.el-menu-item)
+        padding: 0 10px
+.main-content
+    padding: 5px

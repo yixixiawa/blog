@@ -22,15 +22,17 @@ public class BacksideController {
     @Autowired
     private ContentService contentService;
 
+    @SuppressWarnings("rawtypes")
     @GetMapping("/data")
     public Result getData() {
         return Result.success(contentService.listObjs());
     }
 
+    @SuppressWarnings("rawtypes")
     @GetMapping("/insert")
     public Result insertData(@RequestBody Content content) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
+        
         return Result.success(contentService.saveBatch(Collections.singletonList(content)));
     }
 }

@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@Tag(name = "前端展示的数据" , description = "前端展示的数据")
+@Tag(name = "前端展示的数据", description = "前端展示的数据")
 public class FrontsideController {
 
     @Autowired
@@ -20,10 +20,10 @@ public class FrontsideController {
             @ApiResponse(responseCode = "200", description = "Successful operation"),
             @ApiResponse(responseCode = "500", description = "Internal server error")
     })
-    @Tag(name = "获取数据" , description = "获取数据")
-    @PostMapping("/")
-    public Result getdata(){
+    @Tag(name = "获取数据", description = "获取数据")
+    @PostMapping("/getdata")
+    @SuppressWarnings("rawtypes")
+    public Result getdata() {
         return Result.success(contentService.listObjs());
     }
-
 }
