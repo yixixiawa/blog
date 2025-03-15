@@ -12,10 +12,10 @@
           <el-input v-model="form.password" type="password" placeholder="请输入密码" prefix-icon="Lock" show-password />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" native-type="submit" class="submit-btn" :loading="loading">
+          <el-button @click="login" type="primary" native-type="submit" class="submit-btn" :loading="loading">
             登录
           </el-button>
-          <el-button type="text" @click="handleRegister">注册</el-button>
+          <el-button type="info" @click="handleRegister">注册</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -23,14 +23,29 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue';
+import { ref, reactive, onMounted } from 'vue';
 import user from '@/script/user';
 import router from "@/script/router";
 import { ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
+import { useUserStore } from '@/store/userstore'; // 添加这一行导入 userStore
 
+// 创建表单引用和状态
 const formRef = ref<FormInstance>();
 const loading = ref(false);
+
+// 获取用户 store
+const userStore = useUserStore();
+
+// 检查是否已登录
+onMounted(() => {
+  // 尝试从本地存储恢复用户会话
+  const sessionRestored = userStore.restoreUserSession();
+  if (sessionRestored) {
+    ElMessage.success('已恢复登录状态');
+    router.push('/dashboard');
+  }
+});
 
 const form = reactive({
   username: '',
@@ -48,77 +63,58 @@ const rules = reactive<FormRules>({
   ]
 });
 
-const handleSubmit = async () => {
+const login = async () => {
   if (!formRef.value) return;
-  await formRef.value.validate(async (valid) => {
-    if (valid) {
-      loading.value = true;
-      try {
-        const response = await user.login(form);
-        if (response.data.code === 200) {
-          ElMessage({
-            type: 'success',
-            message: '登录成功',
-            duration: 2000
-          });
-          localStorage.setItem('token', response.data.data.token);
-          localStorage.setItem('user', JSON.stringify(response.data.data.user));
-          await router.push('/backside');
-        } else {
-          ElMessage({
-            type: 'error',
-            message: response.data.message || '登录失败',
-            duration: 2000
-          });
-        }
-      } catch (error: any) {
-        ElMessage({
-          type: 'error',
-          message: error.response?.data?.message || '登录失败，请检查网络连接',
-          duration: 2000
-        });
-      } finally {
-        loading.value = false;
-      }
+
+  try {
+    // 表单校验
+    await formRef.value.validate();
+
+    // 设置加载状态
+    loading.value = true;
+
+    // 登录请求
+    const loginRes = await user.login(form);
+
+    // 检查响应
+    if (loginRes.code !== 200) {
+      throw new Error(loginRes.message || '登录失败');
     }
-  });
+
+    // 从响应中提取 token 和用户信息
+    const { token, user: userInfo } = loginRes.data;
+
+    // 使用 Pinia 存储用户数据
+    userStore.setUserData(token, userInfo);
+
+    // 登录成功
+    ElMessage.success('登录成功');
+
+    // 重定向到首页或其他页面
+    router.push('/dashboard');
+  } catch (error) {
+    // 错误处理
+    if (error instanceof Error) {
+      ElMessage.error(error.message || '登录失败，请重试');
+    } else {
+      ElMessage.error('表单验证失败，请检查输入');
+    }
+  } finally {
+    // 重置加载状态
+    loading.value = false;
+  }
 };
 
-const handleRegister = async () => {
-  if (!formRef.value) return;
+// 处理注册按钮点击
+const handleRegister = () => {
+  router.push('/register');
+};
 
-  await formRef.value.validate(async (valid) => {
-    if (valid) {
-      loading.value = true;
-      try {
-        const response = await user.register(form);
-        if (response.data.code === 200) {
-          ElMessage({
-            type: 'success',
-            message: '注册成功，请登录',
-            duration: 2000
-          });
-        } else {
-          ElMessage({
-            type: 'error',
-            message: response.data.message || '注册失败',
-            duration: 2000
-          });
-        }
-      } catch (error: any) {
-        ElMessage({
-          type: 'error',
-          message: error.response?.data?.message || '注册失败，请检查网络连接',
-          duration: 2000
-        });
-      } finally {
-        loading.value = false;
-      }
-    }
-  });
+// 处理表单提交
+const handleSubmit = () => {
+  login();
 };
 </script>
-
 <style lang="sass">
 @use '@/sass/user.sass'
 </style>

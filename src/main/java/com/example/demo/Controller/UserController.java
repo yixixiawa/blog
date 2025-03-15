@@ -2,7 +2,6 @@ package com.example.demo.Controller;
 
 import com.example.demo.Bean.Result;
 import com.example.demo.Bean.User;
-import com.example.demo.DemoApplication;
 import com.example.demo.Service.UserService;
 import com.example.demo.Utils.JwtUtils;
 import io.swagger.v3.oas.annotations.Operation;
@@ -11,6 +10,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServlet;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -64,7 +65,7 @@ public class UserController {
             @ApiResponse(responseCode = "200", description = "登录成功，返回token和用户信息", content = @Content(schema = @Schema(implementation = Result.class))),
             @ApiResponse(responseCode = "400", description = "参数错误或登录失败", content = @Content(schema = @Schema(implementation = Result.class)))
     })
-    public Result login(@RequestBody User user) {
+    public Result login(@RequestBody User user, HttpServlet response) {
         // 参数验证
         if (user.getUsername() == null || user.getUsername().trim().isEmpty() ||
                 user.getPassword() == null || user.getPassword().trim().isEmpty()) {
