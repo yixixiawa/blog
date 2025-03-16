@@ -2,7 +2,6 @@ package com.example.demo.Controller;
 
 import com.example.demo.Bean.Result;
 import com.example.demo.Bean.User;
-import com.example.demo.DemoApplication;
 import com.example.demo.Service.UserService;
 import com.example.demo.Utils.JwtUtils;
 import io.swagger.v3.oas.annotations.Operation;
@@ -12,7 +11,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -27,11 +26,12 @@ public class UserController {
     private UserService userService;
 
     @Autowired
-    private BCryptPasswordEncoder passwordEncoder;
+    private PasswordEncoder passwordEncoder;
 
     @Autowired
     private JwtUtils jwtUtils;
 
+    // Rest of the controller remains the same
     @PostMapping("/register")
     @Operation(summary = "用户注册", description = "创建新用户账号")
     @SuppressWarnings("rawtypes")
@@ -99,7 +99,6 @@ public class UserController {
     @ApiResponse(responseCode = "200", description = "退出成功", content = @Content(schema = @Schema(implementation = Result.class)))
     public Result logout() {
         // JWT是无状态的，客户端只需要删除token即可
-        // 这里可以添加token黑名单逻辑，但需要额外的存储机制
         return Result.success("退出登录成功");
     }
 }

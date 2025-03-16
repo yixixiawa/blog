@@ -5,16 +5,30 @@ interface UserData {
     password: string;
 }
 
+interface UserResponse {
+    code: number;
+    message: string;
+    data: {
+        token: string;
+        user: any;
+    };
+}
+
 // 用户API接口
 const user = {
     // 登录
-    login(data: UserData) {
+    login(data: UserData): Promise<UserResponse> {
         return apiClient.post('/user/login', data);
     },
 
     // 注册
     register(data: UserData) {
         return apiClient.post('/user/register', data);
+    },
+
+    // 获取用户信息
+    getUserInfo() {
+        return apiClient.get('/user/info');
     },
 
     // 登出

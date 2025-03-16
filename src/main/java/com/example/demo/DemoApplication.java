@@ -31,7 +31,6 @@ public class DemoApplication {
 		logger.info("系统启动中...");
 		SpringApplication app = new SpringApplication(DemoApplication.class);
 		// 可以在这里添加自定义启动配置
-		// app.setDefaultProperties(...);
 		app.run(args);
 		logger.info("系统启动完成！");
 	}
