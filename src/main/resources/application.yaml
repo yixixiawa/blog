@@ -15,7 +15,7 @@ mybatis-plus:
 # JWT配置
 jwt:
   # 密钥（生产环境应该使用更复杂的密钥并通过环境变量注入）
-  secret: yourSecretKeyHereShouldBeAtLeast32BytesLongForHS256Algorithm
+  secret: counterstrikeforyixixiawadescriptionincs2
   # 令牌过期时间（毫秒）- 默认24小时
   expiration: 86400000
 

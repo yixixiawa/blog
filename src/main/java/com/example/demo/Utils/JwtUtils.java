@@ -32,7 +32,7 @@ public class JwtUtils {
         this.expiration = expiration;
     }
 
-    // Token generator
+    // Token生成
     public String generateToken(String username) {
         if (username == null || username.trim().isEmpty()) {
             throw new IllegalArgumentException("Username cannot be null or empty");

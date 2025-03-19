@@ -1,51 +1,30 @@
 <template>
-  <el-container class="backside-container">
-    <el-header class="header">
-      <div class="header-right">
-        <button v-for="(_, tab) in tabs" :key="tab" :class="['tab-button', { active: currentTab === tab }]"
-          @click="currentTab = tab">
-          {{ tab }}
-        </button>
-      </div>
-    </el-header>
+  <div>
+    <h1>Detail</h1>
+    <div>
 
-    <el-main class="main-content">
-      <component :is="tabs[currentTab]" class="tab"></component>
-    </el-main>
-  </el-container>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import article from './backside/article.vue'
-import { removePrivateRoutes } from '@/script/router'
+import { ref } from 'vue'
 
-const router = useRouter()
-const currentTab = ref('Article')
+const content = ref([
+  {
+    data: '2025-2-18',
+    title: "标题1",
+    content: "内容1",
+    alias: 'Detail'
+  },
+  {
+    data: '2025-2-19',
+    title: "标题2",
+    content: "内容2"
+  },
+])
 
-const tabs = {
-  Article: article
-}
 
-const logout = () => {
-  ElMessageBox.confirm('确定要退出登录吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning',
-  }).then(() => {
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
-    removePrivateRoutes()
-    router.push('/login')
-    ElMessage.success('退出登录成功')
-  }).catch(() => {
-    ElMessage.info('已取消退出登录')
-  })
-}
 </script>
 
-<style lang="sass">
-@use '@/sass/backsidepage.sass'
-</style>
+<style scoped></style>

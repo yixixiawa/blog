@@ -38,6 +38,9 @@ function switchTheme() {
     theme.value = theme.value === 'light' ? 'dark' : 'light'
 }
 
+
+// 选择数据内容后输出相关信息，传值传输到详情页
+
 const content = ref([
     {
         data: '2025-2-18',
