@@ -1,74 +1,121 @@
 .detail-container
     min-height: 100vh
-    padding: 20px
-    background-image: url("@/bgimage/light/lightimg4.jpg")
+    background-position: center center
     background-size: cover
-    background-position: center
-    background-attachment: fixed
+    transition: all 0.5s
+    color: #303133
+    margin: 0 auto
+    padding: 0
+
+.detail-main-container
+    min-height: 100vh
+    background: rgba(0, 0, 0, 0.2)
+    backdrop-filter: blur(2px)
+    display: flex
+    flex-direction: column
+    max-width: 100%
+    margin: 0 auto
+    padding: 0
+
+.el-main
+    padding: 20px
+    min-height: 300px
+    max-width: 60%
+    margin: 0 auto
+    backdrop-filter: blur(2px)
+    .el-header
+        display: flex
+        justify-content: center
+        align-items: center
+        font-size: 24px
+        background: rgba(255, 255, 255, 0.1)
+        backdrop-filter: blur(5px)
+
+    .content
+        line-height: 1.6
+        font-size: 16px
+        color: #424242
+        background: rgba(255, 255, 255, 0.1)
+        backdrop-filter: blur(5px)
+        border: 1px solid rgba(255, 255, 255, 0.2)
+        border-radius: 8px
+        padding: 20px
+        margin-top: 20px
+
+        .markdown-content
+            white-space: pre-line
+
+        a
+            color: #409eff
+            text-decoration: underline
+
+            &:hover
+                color: #66b1ff
+
+        img.content-image
+            max-width: 100%
+            height: auto
+            display: block
+            margin: 15px auto
+            border-radius: 8px
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1)
+
+        pre.code-block
+            background: #282c34
+            border-radius: 6px
+            padding: 16px
+            margin: 15px 0
+            overflow-x: auto
+
+            code
+                font-family: 'Courier New', monospace
+                color: #abb2bf
+                display: block
+                line-height: 1.5
+
+        p
+            margin-bottom: 1em
+
+        strong
+            font-weight: bold
+
+        em
+            font-style: italic
+
+    p
+        margin-bottom: 1em
+
+    .error
+        color: #f56c6c
+        padding: 15px
+        background-color: rgba(245, 108, 108, 0.1)
+        border-radius: 4px
+        margin-bottom: 20px
+
+.loading-indicator
     display: flex
     justify-content: center
-    align-items: flex-start
-
-.detail-card
-    width: 100%
-    max-width: 800px
-    background: rgba(255, 255, 255, 0.1)
-    backdrop-filter: blur(10px)
-    border: 1px solid rgba(255, 255, 255, 0.2)
-    border-radius: 15px
-    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37)
-
-.card-header
-    display: flex
-    justify-content: space-between
     align-items: center
-h2
-    margin: 0
-    color: #303133
-    font-size: 24px
-    font-weight: 500
+    height: 200px
+    color: #909399
 
-.content
+.el-footer
+    margin-top: 30px
     padding: 20px 0
-    color: #606266
-    font-size: 16px
-    line-height: 1.8
+    text-align: center
+    max-width: 800px
+    margin: 0 auto
 
-.footer
-    display: flex
-    justify-content: flex-end
-    padding-top: 20px
-    border-top: 1px solid rgba(0, 0, 0, 0.1)
+    .back-button
+        min-width: 100px
+        backdrop-filter: blur(5px)
+        border: 1px solid rgba(255, 255, 255, 0.2)
+        &:hover
+            transform: translateY(-2px)
 
-:deep(.el-card__header)
-    padding: 20px
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1)
-
-:deep(.el-tag)
-    background: rgba(64, 158, 255, 0.1)
-    border-color: rgba(64, 158, 255, 0.2)
-    color: #409EFF
-
-:deep(.el-button)
-    backdrop-filter: blur(5px)
-    border: 1px solid rgba(255, 255, 255, 0.2)
-    &:hover
-        transform: translateY(-2px)
-
-@media screen and (max-width: 768px)
-.detail-container
-    padding: 10px
-.card-header
-    h2
-        font-size: 20px
 .content
-    font-size: 14px
+    margin-top: 20px
+    white-space: pre-line
 
-@media screen and (max-width: 480px)
-.detail-container
-    padding: 5px
-.card-header
-    h2
-        font-size: 18px
-.content
-    font-size: 13px
+.clearfix
+    margin-bottom: 10px

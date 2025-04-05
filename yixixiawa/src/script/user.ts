@@ -17,7 +17,8 @@ interface UserResponse {
 // 用户API接口
 const user = {
     // 登录
-    login(data: UserData): Promise<UserResponse> {
+    login(username: string, password: string): Promise<UserResponse> {
+        const data = { username, password };
         return apiClient.post('/user/login', data);
     },
 

@@ -15,10 +15,6 @@
           <el-button @click="login" type="primary" native-type="submit" class="submit-btn" :loading="loading">
             登录
           </el-button>
-<<<<<<< HEAD
-=======
-          <el-button type="info" @click="handleRegister">注册</el-button>
->>>>>>> 545df5622ebab9ea598d250a91004f81e57fad2e
         </el-form-item>
       </el-form>
     </el-card>
@@ -67,7 +63,6 @@ const rules = reactive<FormRules>({
 });
 
 const login = async () => {
-<<<<<<< HEAD
   // 表单验证
   await formRef.value?.validate(async (valid) => {
     if (valid) {
@@ -77,7 +72,7 @@ const login = async () => {
         const response = await user.login(form.username, form.password);
         if (response.code === 200) {
           // 登录成功，存储用户信息
-          userStore.setUser(response.data);
+          userStore.setUserData(response.data.token, response.data.user);
           ElMessage.success(response.message);
           router.push('/backside');
         } else {
@@ -93,54 +88,6 @@ const login = async () => {
     }
   });
 }
-=======
-  if (!formRef.value) return;
-
-  try {
-    // 表单校验
-    await formRef.value.validate();
-
-    // 设置加载状态
-    loading.value = true;
-
-    // 登录请求
-    const loginRes = await user.login(form);
-
-    // 检查响应
-    if (loginRes.code !== 200) {
-      throw new Error(loginRes.message || '登录失败');
-    }
-
-    // 从响应中提取 token 和用户信息
-    const { token, user: userInfo } = loginRes.data;
-
-    // 使用 Pinia 存储用户数据
-    userStore.setUserData(token, userInfo);
-
-    // 登录成功
-    ElMessage.success('登录成功');
-
-    // 重定向到首页或其他页面
-    router.push('/dashboard');
-  } catch (error) {
-    // 错误处理
-    if (error instanceof Error) {
-      ElMessage.error(error.message || '登录失败，请重试');
-    } else {
-      ElMessage.error('表单验证失败，请检查输入');
-    }
-  } finally {
-    // 重置加载状态
-    loading.value = false;
-  }
-};
-
-// 处理注册按钮点击
-const handleRegister = () => {
-  router.push('/register');
-};
-
->>>>>>> 545df5622ebab9ea598d250a91004f81e57fad2e
 // 处理表单提交
 const handleSubmit = () => {
   login();

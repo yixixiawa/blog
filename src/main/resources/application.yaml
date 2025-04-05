@@ -6,22 +6,18 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
   main:
     allow-bean-definition-overriding: true
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      database: 0
+      timeout: 10000
+
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
   type-aliases-package: com.example.demo.Bean
   mapper-locations: classpath*:mapper/*.xml
-
-# JWT配置
-jwt:
-  # 密钥（生产环境应该使用更复杂的密钥并通过环境变量注入）
-  secret: counterstrikeforyixixiawadescriptionincs2
-  # 令牌过期时间（毫秒）- 默认24小时
-  expiration: 86400000
-
-logging:
-  file:
-    encoding: UTF-8
 
 # 服务器配置
 server:

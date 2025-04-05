@@ -1,59 +1,85 @@
 <template>
     <div :class="theme">
+        <app-header :title="'Welcome'" v-model:theme="theme" />
         <el-container class="home-container">
-            <el-header class="header">
-                <h1>Welcome</h1>
-                <div class="theme-switch">
-                    <el-switch v-model="theme" :active-value="'dark'" :inactive-value="'light'" class="simple-switch" />
-                </div>
-            </el-header>
-
             <el-main class="content-container">
                 <el-row :gutter="20">
-                    <el-col v-for="item in content" :key="item.title" :xs="24" :sm="12" :md="8" :lg="6">
+                    <el-col v-for="item in content" :key="item.id" :xs="24" :sm="24" :md="24" :lg="12">
                         <el-card class="content-card" shadow="hover">
-                            <router-link
-                                :to="{ name: 'Detail', params: { data: item.data, title: item.title, content: item.content } }">
+                            <router-link :to="{ name: 'Detail', query: { id: item.id } }">
                                 <div class="card-content">
-                                    <h2>[{{ item.data }}] -- {{ item.title }}</h2>
-                                    <p>{{ item.content }}</p>
+                                    <h2>{{ item.title }}</h2>
+                                    <p>简介: <span v-html="item.briefIntroduction"></span></p>
+                                    <p>浏览量: {{ item.viewCount }}</p>
+                                    <div class="time">
+                                        <p>最后一次更新时间: {{ item.updateTime }}</p>
+                                    </div>
                                 </div>
                             </router-link>
                         </el-card>
                     </el-col>
                 </el-row>
+                <div v-if="loading">加载中...</div>
+                <div v-if="error">{{ error }}</div>
+                <div v-if="!loading && content.length === 0">暂无内容</div>
             </el-main>
         </el-container>
     </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue"
-import { Sunny, Moon } from '@element-plus/icons-vue'
+import { ref, onMounted } from "vue"
+import '@/script/content'
+import ContentItem from '@/script/content'
+import AppHeader from '@/components/AppHeader.vue'
+
+const content = ref([]);
+const loading = ref(false);
+const error = ref('');
 
 // 切换主题
-const theme = ref('light')
-// 切换主题触发器
-function switchTheme() {
-    theme.value = theme.value === 'light' ? 'dark' : 'light'
+const theme = ref('light');
+
+// 获取内容数据
+async function getContentdata() {
+    loading.value = true;
+    error.value = '';
+    try {
+        const response = await ContentItem.getContentItem();
+        console.log('API Response raw:', response);
+
+        // Check if response has a data property and handle accordingly
+        if (response && response.data) {
+            // Check if response.data is an array
+            if (Array.isArray(response.data)) {
+                content.value = response.data;
+            }
+            // If response.data contains a nested data property (common API pattern)
+            else if (response.data.data && Array.isArray(response.data.data)) {
+                content.value = response.data.data;
+            }
+            // If response.data is an object with content items
+            else if (typeof response.data === 'object') {
+                content.value = [response.data];
+            }
+
+            console.log('Processed content data:', content.value);
+        } else {
+            console.error('Unexpected API response format:', response);
+            error.value = '获取数据格式不正确';
+        }
+    } catch (err) {
+        console.error('Failed to fetch content:', err);
+        error.value = '获取数据失败，请稍后再试';
+    } finally {
+        loading.value = false;
+    }
 }
 
-
-// 选择数据内容后输出相关信息，传值传输到详情页
-
-const content = ref([
-    {
-        data: '2025-2-18',
-        title: "标题1",
-        content: "内容1",
-        alias: 'Detail'
-    },
-    {
-        data: '2025-2-19',
-        title: "标题2",
-        content: "内容2"
-    },
-])
+// 在组件挂载后获取数据
+onMounted(() => {
+    getContentdata();
+})
 </script>
 
 <style lang="sass">

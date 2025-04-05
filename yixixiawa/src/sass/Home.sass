@@ -1,49 +1,13 @@
-
-.light, .dark
-    min-height: 100vh
-    background-position: center center
-    background-size: cover
-    transition: all 0.5s
-    a
-        text-decoration: none
-        color: inherit
-
-.light
-    background-image: url("@/bgimage/light/lightimg4.jpg")
-    color: #303133
-    a
-        color: #303133
-
-.dark
-    background-image: url("@/bgimage/dark/darkimg.jpg")
-    color: #fff
-    a
-        color: #fff
-
 .home-container
     min-height: 100vh
-    background: rgba(0, 0, 0, 0.3)
-    backdrop-filter: blur(10px)
-
-.header
-    display: flex
-    justify-content: space-between
-    align-items: center
-    padding: 0 20px
-    background: rgba(255, 255, 255, 0.1)
-    backdrop-filter: blur(10px)
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2)
-    h1
-        margin: 0
-        font-size: 2.5rem
-        font-weight: 500
-        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3)
+    background: rgba(0, 0, 0, 0.2)
+    backdrop-filter: blur(5px)
 
 .content-container
     padding: 20px
     .content-card
         margin-bottom: 20px
-        background: rgba(255, 255, 255, 0.1)
+        background: rgba(255, 255, 255, 0.3)
         backdrop-filter: blur(10px)
         border: 1px solid rgba(255, 255, 255, 0.2)
         transition: all 0.3s
@@ -60,6 +24,13 @@
                 font-size: 1rem
                 color: inherit
                 opacity: 0.8
+            .time
+                float: right
+        .item-action
+            display: flex
+            justify-content: space-between
+            align-items: center
+            margin-top: 10px
 
 :deep(.el-card)
     border-radius: 12px
@@ -72,43 +43,9 @@
         transform: translateY(-2px)
 
 @media screen and (max-width: 768px)
-    .header
-        h1
-            font-size: 2rem
     .content-container
         padding: 10px
 
 @media screen and (max-width: 480px)
-    .header
-        h1
-            font-size: 1.5rem
-            padding: 0 10px
     .content-container
         padding: 5px
-
-.theme-switch
-    display: flex
-    align-items: center
-
-:deep(.simple-switch)
-    --el-switch-on-color: #1989fa
-    --el-switch-off-color: #dcdfe6
-    .el-switch__core
-        width: 40px !important
-        height: 20px
-        border-radius: 10px
-        border: none
-        background: var(--el-switch-off-color)
-    .el-switch__action
-        width: 16px
-        height: 16px
-        top: 2px
-        left: 2px
-        border-radius: 50%
-        background-color: white
-        transition: all 0.3s
-    &.is-checked
-        .el-switch__action
-            left: 22px
-        .el-switch__core
-            background: var(--el-switch-on-color)

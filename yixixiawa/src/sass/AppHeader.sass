@@ -1,0 +1,82 @@
+.light, .dark
+    min-height: 100vh
+    background-position: center center
+    background-size: cover
+    transition: all 0.5s
+    a
+        text-decoration: none
+        color: inherit
+
+.light
+    background-image: url("@/bgimage/light/lightimg4.jpg")
+    color: #303133
+    a
+        color: #303133
+
+.dark
+    background-image: url("@/bgimage/dark/darkimg.jpg")
+    color: #fff
+    a
+        color: #fff
+    h1
+        color: #fff
+
+.header
+    display: flex
+    justify-content: space-between
+    align-items: center
+    padding: 0 20px
+    background: rgba(255, 255, 255, 0.1)
+    backdrop-filter: blur(10px)
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2)
+    width: 100%
+    height: 60px
+    box-sizing: border-box
+    h1
+        margin: 0
+        font-size: 2.5rem
+        font-weight: 500
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3)
+
+.actions-container
+    display: flex
+    align-items: center
+    gap: 15px
+
+.theme-switch
+    display: flex
+    align-items: center
+
+:deep(.simple-switch)
+    --el-switch-on-color: #1989fa
+    --el-switch-off-color: #dcdfe6
+    .el-switch__core
+        width: 40px !important
+        height: 20px
+        border-radius: 10px
+        border: none
+        background: var(--el-switch-off-color)
+    .el-switch__action
+        width: 16px
+        height: 16px
+        top: 2px
+        left: 2px
+        border-radius: 50%
+        background-color: white
+        transition: all 0.3s
+    &.is-checked
+        .el-switch__action
+            left: 22px
+        .el-switch__core
+            background: var(--el-switch-on-color)
+
+@media screen and (max-width: 768px)
+    .header
+        h1
+            font-size: 2rem
+
+@media screen and (max-width: 480px)
+    .header
+        h1
+            font-size: 1.5rem
+            padding: 0 10px

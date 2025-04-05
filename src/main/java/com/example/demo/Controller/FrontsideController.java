@@ -6,9 +6,11 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+@CrossOrigin
 @RestController
 @Tag(name = "前端展示的数据", description = "前端展示的数据")
 public class FrontsideController {
@@ -24,6 +26,6 @@ public class FrontsideController {
     @PostMapping("/getdata")
     @SuppressWarnings("rawtypes")
     public Result getdata() {
-        return Result.success(contentService.listObjs());
+        return Result.success(contentService.list());
     }
 }

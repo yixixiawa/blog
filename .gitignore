@@ -36,10 +36,7 @@ out/
 ### VS Code ###
 .vscode/
 
-### cursor ###
+# cursor
 .cursor
 
-### node ###
-node_modules/
-npm-debug.log
-package-lock.json
+# node 
