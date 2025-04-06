@@ -23,10 +23,6 @@
         </div>
         <div v-else-if="!loading && !error" class="error">未找到内容</div>
       </el-main>
-
-      <el-footer>
-        <el-button @click="goBack" class="back-button" type="primary">返回</el-button>
-      </el-footer>
     </el-container>
   </div>
 </template>

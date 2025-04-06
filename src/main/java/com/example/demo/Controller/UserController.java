@@ -62,51 +62,8 @@ public class UserController {
         userService.save(user);
         return Result.success("注册成功");
     }
-//
-//    @PostMapping("/login")
-//    @Operation(summary = "用户登录", description = "验证用户凭据并返回JWT令牌")
-//    @SuppressWarnings("rawtypes")
-//    @ApiResponses(value = {
-//            @ApiResponse(responseCode = "200", description = "登录成功，返回token和用户信息", content = @Content(schema = @Schema(implementation = Result.class))),
-//            @ApiResponse(responseCode = "400", description = "参数错误或登录失败", content = @Content(schema = @Schema(implementation = Result.class)))
-//    })
-//    public Result login(@RequestBody User user) {
-//        // 参数验证
-//        if (user.getUsername() == null || user.getUsername().trim().isEmpty() ||
-//                user.getPassword() == null || user.getPassword().trim().isEmpty()) {
-//            return Result.error("用户名和密码不能为空");
-//        }
-//
-//        // 查询用户
-//        User UserDB = userService.findByUsername(user.getUsername());
-//
-//        // 验证密码
-//        if (UserDB == null || !passwordEncoder.matches(user.getPassword(), UserDB.getPassword())) {
-//            return Result.error("用户名或密码错误");
-//        }
-//
-//        // 生成JWT令牌
-//        Map<String, Object> claims = new HashMap<>();
-//        claims.put("username", UserDB.getUsername());
-//        claims.put("id", UserDB.getUserId()); // Better to use ID instead of password
-//        String token = jwtUtils.getToken(claims);
-//
-//        // Store token in Redis with expiration matching JWT expiration
-//        // Convert milliseconds to seconds for Redis expiration
-//        redisUtils.set("token:" + UserDB.getUsername(), token, 604800); // 7 days in seconds
-//
-//        // 构建响应数据
-//        Map<String, Object> responseData = new HashMap<>();
-//        responseData.put("token", token);
-//
-//        // 不返回密码
-//        UserDB.setPassword(null);
-//        responseData.put("user", UserDB);
-//
-//        return Result.success("登录成功", responseData);
-//    }
 
-        @PostMapping("/login")
+    @PostMapping("/login")
     @Operation(summary = "用户登录", description = "验证用户凭据并返回JWT令牌")
     @SuppressWarnings("rawtypes")
     @ApiResponses(value = {
@@ -128,8 +85,19 @@ public class UserController {
             return Result.error("用户名或密码错误");
         }
 
+        // 生成JWT令牌
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("username", UserDB.getUsername());
+        claims.put("id", UserDB.getUserId()); // Better to use ID instead of password
+        String token = jwtUtils.getToken(claims);
+
+        // Store token in Redis with expiration matching JWT expiration
+        // Convert milliseconds to seconds for Redis expiration
+        redisUtils.set("token:" + UserDB.getUsername(), token, 604800); // 7 days in seconds
+
         // 构建响应数据
         Map<String, Object> responseData = new HashMap<>();
+        responseData.put("token", token);
 
         // 不返回密码
         UserDB.setPassword(null);
@@ -137,6 +105,38 @@ public class UserController {
 
         return Result.success("登录成功", responseData);
     }
+
+//        @PostMapping("/login")
+//    @Operation(summary = "用户登录", description = "验证用户凭据并返回JWT令牌")
+//    @SuppressWarnings("rawtypes")
+//    @ApiResponses(value = {
+//            @ApiResponse(responseCode = "200", description = "登录成功，返回token和用户信息", content = @Content(schema = @Schema(implementation = Result.class))),
+//            @ApiResponse(responseCode = "400", description = "参数错误或登录失败", content = @Content(schema = @Schema(implementation = Result.class)))
+//    })
+//    public Result login(@RequestBody User user) {
+//        // 参数验证
+//        if (user.getUsername() == null || user.getUsername().trim().isEmpty() ||
+//                user.getPassword() == null || user.getPassword().trim().isEmpty()) {
+//            return Result.error("用户名和密码不能为空");
+//        }
+//
+//        // 查询用户
+//        User UserDB = userService.findByUsername(user.getUsername());
+//
+//        // 验证密码
+//        if (UserDB == null || !passwordEncoder.matches(user.getPassword(), UserDB.getPassword())) {
+//            return Result.error("用户名或密码错误");
+//        }
+//
+//        // 构建响应数据
+//        Map<String, Object> responseData = new HashMap<>();
+//
+//        // 不返回密码
+//        UserDB.setPassword(null);
+//        responseData.put("user", UserDB);
+//
+//        return Result.success("登录成功", responseData);
+//    }
 
     @PostMapping("/logout")
     @Operation(summary = "用户退出", description = "退出登录并使token失效")

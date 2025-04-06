@@ -6,7 +6,7 @@ export const processContent = (content: string): string => {
     if (!content) return '';
 
     // Process code blocks (```code```)
-    content = content.replace(/```(\w+)?\n([\s\S]+?)\n```/g, (language, code) => {
+    content = content.replace(/```(\w+)?\n([\s\S]+?)\n```/g, (match, language, code) => {
         const lang = language || 'plaintext';
         try {
             const highlighted = language
@@ -30,5 +30,5 @@ export const processContent = (content: string): string => {
     content = content.replace(/\*(.*?)\*/g, '<em>$1</em>');
 
     // Return processed content with paragraphs
-    return content.replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>');
+    return `<div class="markdown-content">${content.replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>')}</div>`;
 };

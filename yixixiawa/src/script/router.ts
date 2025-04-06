@@ -22,6 +22,11 @@ const publicRoutes: RouteRecordRaw[] = [
     path: '/login',
     name: 'login',
     component: user,
+  },
+  {
+    path: '/backside',
+    name: 'backside',
+    component: backside,
   }
 ];
 
