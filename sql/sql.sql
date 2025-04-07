@@ -1,3 +1,5 @@
+use blog;
+
 create table tag
 (
     tag_id    int auto_increment
