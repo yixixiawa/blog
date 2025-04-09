@@ -3,10 +3,7 @@ package com.example.demo.Controller;
 import com.example.demo.Bean.Content;
 import com.example.demo.Bean.Result;
 import com.example.demo.Service.ContentService;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.apache.ibatis.annotations.Update;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,16 +24,6 @@ public class BacksideController {
     public Result getData() {
         return Result.success(contentService.listObjs());
     }
-
-//    @SuppressWarnings("rawtypes")
-//    @GetMapping("/insert")
-//    @ApiResponses(value = {
-//            @ApiResponse(responseCode = "200" ,description="获取到了数据" , content = {@io.swagger.v3.oas.annotations.media.Content(schema = @io.swagger.v3.oas.annotations.media.Schema(implementation = Result.class))}),
-//            @ApiResponse(responseCode = "401" ,description = "没获取到用户的登录数据", content = {@io.swagger.v3.oas.annotations.media.Content(schema = @io.swagger.v3.oas.annotations.media.Schema(implementation = Result.class))})
-//    })
-//    public Result insertData(@RequestBody Content content) {
-//        return Result.success("插入成功", contentService.saveBatch(Collections.singletonList(content)));
-//    }
 
     @SuppressWarnings("rawtypes")
     @PostMapping("/insert")
