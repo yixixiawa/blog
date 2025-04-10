@@ -1,6 +1,6 @@
 package com.example.demo.Controller;
 
-import com.example.demo.Bean.Result;
+import com.example.demo.response.Result;
 import com.example.demo.Service.ContentService;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;

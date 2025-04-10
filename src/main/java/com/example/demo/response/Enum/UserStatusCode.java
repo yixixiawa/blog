@@ -1,9 +1,9 @@
-package com.example.demo.DTO.Enum;
+package com.example.demo.response.Enum;
 
 import lombok.Getter;
 
 @Getter
-public enum LoginStatusCode {
+public enum UserStatusCode {
 
     SUCCESS(200, "登录成功"),
     PASSWORD_ERROR(201, "密码错误"),
@@ -19,7 +19,7 @@ public enum LoginStatusCode {
     private final int code;
     private final String message;
 
-    LoginStatusCode(int code, String message) {
+    UserStatusCode(int code, String message) {
         this.code = code;
         this.message = message;
     }
@@ -27,8 +27,8 @@ public enum LoginStatusCode {
     /**
      * 根据状态码获取对应的枚举
      */
-    public static LoginStatusCode getByCode(int code) {
-        for (LoginStatusCode statusCode : values()) {
+    public static UserStatusCode getByCode(int code) {
+        for (UserStatusCode statusCode : values()) {
             if (statusCode.getCode() == code) {
                 return statusCode;
             }

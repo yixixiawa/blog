@@ -1,28 +1,28 @@
-package com.example.demo.DTO.function;
+package com.example.demo.response.function;
 
-import com.example.demo.DTO.Enum.LoginStatusCode;
+import com.example.demo.response.Enum.UserStatusCode;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
-public class userlogincode {
+public class Userlogincode {
     private int code;
     private String msg;
 
     // 使用枚举构造状态码响应
-    public userlogincode(LoginStatusCode statusCode) {
+    public Userlogincode(UserStatusCode statusCode) {
         this.code = statusCode.getCode();
         this.msg = statusCode.getMessage();
     }
 
     // 创建成功响应
-    public static userlogincode success() {
-        return new userlogincode(LoginStatusCode.SUCCESS);
+    public static Userlogincode success() {
+        return new Userlogincode(UserStatusCode.SUCCESS);
     }
 
     // 创建错误响应
-    public static userlogincode error(LoginStatusCode statusCode) {
-        return new userlogincode(statusCode);
+    public static Userlogincode error(UserStatusCode statusCode) {
+        return new Userlogincode(statusCode);
     }
 }

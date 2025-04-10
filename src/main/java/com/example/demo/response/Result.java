@@ -1,5 +1,7 @@
-package com.example.demo.Bean;
+package com.example.demo.response;
 
+import com.example.demo.response.Enum.GeneralStatusCode;
+import com.example.demo.response.Enum.UserStatusCode;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -7,7 +9,7 @@ import lombok.Data;
 @Schema(description = "通用响应结果")
 public class Result<T> {
 
-    @Schema(description = "响应码，0表示成功，非0表示失败", example = "0")
+    @Schema(description = "响应码，0表示普通成功，其他状态码见具体枚举", example = "0")
     private int code;
 
     @Schema(description = "响应消息", example = "操作成功")
@@ -17,16 +19,16 @@ public class Result<T> {
     private T data;
 
     /**
-     * 成功,只能是0
+     * 成功,通用成功为0
      */
-    private static final int SUCCESS_CODE = 0;
-    public static final String SUCCESS_MESSAGE = "操作成功";
+    private static final int SUCCESS_CODE = GeneralStatusCode.SUCCESS.getCode();
+    public static final String SUCCESS_MESSAGE = GeneralStatusCode.SUCCESS.getMessage();
 
     /**
-     * 失败
+     * 失败,通用失败为1
      */
-    public static final int error_CODE = 1;
-    public static final String error_MESSAGE = "操作失败";
+    public static final int ERROR_CODE = GeneralStatusCode.ERROR.getCode();
+    public static final String ERROR_MESSAGE = GeneralStatusCode.ERROR.getMessage();
 
     public static <T> Result<T> success(T data) {
         return new Result<>(SUCCESS_CODE, SUCCESS_MESSAGE, data);
@@ -37,18 +39,53 @@ public class Result<T> {
     }
 
     public static <T> Result<T> error() {
-        return new Result<>(error_CODE, error_MESSAGE, null);
+        return new Result<>(ERROR_CODE, ERROR_MESSAGE, null);
     }
 
     public static <T> Result<T> error(String message) {
-        return new Result<>(error_CODE, message, null);
+        return new Result<>(ERROR_CODE, message, null);
     }
 
     public static <T> Result<T> error(int code, String message) {
         return new Result<>(code, message, null);
     }
+    
+    /**
+     * 使用通用状态码创建响应
+     */
+    public static <T> Result<T> of(GeneralStatusCode statusCode, T data) {
+        return new Result<>(statusCode.getCode(), statusCode.getMessage(), data);
+    }
+    
+    /**
+     * 使用通用状态码创建响应（无数据）
+     */
+    public static <T> Result<T> of(GeneralStatusCode statusCode) {
+        return new Result<>(statusCode.getCode(), statusCode.getMessage(), null);
+    }
+    
+    /**
+     * 使用登录状态码创建响应
+     */
+    public static <T> Result<T> of(UserStatusCode statusCode, T data) {
+        return new Result<>(statusCode.getCode(), statusCode.getMessage(), data);
+    }
+    
+    /**
+     * 使用登录状态码创建响应（无数据）
+     */
+    public static <T> Result<T> of(UserStatusCode statusCode) {
+        return new Result<>(statusCode.getCode(), statusCode.getMessage(), null);
+    }
 
-    private Result(int code, String message, T data) {
+    /**
+     * 判断是否成功 (通用成功码为0，登录成功码为200)
+     */
+    public boolean isSuccess() {
+        return this.code == SUCCESS_CODE || this.code == UserStatusCode.SUCCESS.getCode();
+    }
+    
+    public Result(int code, String message, T data) {
         this.code = code;
         this.message = message;
         this.data = data;

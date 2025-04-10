@@ -1,7 +1,7 @@
 package com.example.demo.Controller;
 
 import com.example.demo.Bean.Content;
-import com.example.demo.Bean.Result;
+import com.example.demo.response.Result;
 import com.example.demo.Service.ContentService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;

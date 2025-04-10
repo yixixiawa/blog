@@ -1,10 +1,13 @@
 package com.example.demo.Controller;
 
 import com.auth0.jwt.interfaces.DecodedJWT;
-import com.example.demo.Bean.Result;
+import com.example.demo.response.Result;
 import com.example.demo.Bean.User;
+import com.example.demo.response.Enum.GeneralStatusCode;
+import com.example.demo.response.Enum.UserStatusCode;
+import com.example.demo.Security.JWT.jwtutils;
+import com.example.demo.Security.Utils.RedisUtils;
 import com.example.demo.Service.UserService;
-import com.example.demo.Utils.RedisUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -31,20 +34,22 @@ public class UserController {
     private PasswordEncoder passwordEncoder;
 
     @Autowired
-    private JwtUtils jwtUtils;
+    private jwtutils jwtutils;
+
+    @Autowired
+    private RedisUtils redisUtils;
 
     @PostMapping("/register")
     @Operation(summary = "用户注册", description = "创建新用户账号")
-    @SuppressWarnings("rawtypes")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "注册成功", content = @Content(schema = @Schema(implementation = Result.class))),
             @ApiResponse(responseCode = "400", description = "参数错误或用户名已存在", content = @Content(schema = @Schema(implementation = Result.class)))
     })
-    public Result register(@RequestBody User user) {
+    public Result<String> register(@RequestBody User user) {
         // 参数验证
         if (user.getUsername() == null || user.getUsername().trim().isEmpty() ||
                 user.getPassword() == null || user.getPassword().trim().isEmpty()) {
-            return Result.error("用户名和密码不能为空");
+            return Result.of(GeneralStatusCode.PARAM_ERROR, "用户名和密码不能为空");
         }
 
         // 检查用户名是否已存在
@@ -52,93 +57,56 @@ public class UserController {
             return Result.error("用户名已存在");
         }
         // 加密密码并保存用户
-
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-
         userService.save(user);
+
         return Result.success("注册成功");
     }
 
     @PostMapping("/login")
     @Operation(summary = "用户登录", description = "验证用户凭据并返回JWT令牌")
-    @SuppressWarnings("rawtypes")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "登录成功，返回token和用户信息", content = @Content(schema = @Schema(implementation = Result.class))),
-            @ApiResponse(responseCode = "400", description = "参数错误或登录失败", content = @Content(schema = @Schema(implementation = Result.class)))
-    })
-    public Result login(@RequestBody User user) {
+    public Result<Map<String, Object>> login(@RequestBody User user) {
         // 参数验证
         if (user.getUsername() == null || user.getUsername().trim().isEmpty() ||
                 user.getPassword() == null || user.getPassword().trim().isEmpty()) {
-            return Result.error("用户名和密码不能为空");
+            return Result.of(UserStatusCode.EMPTY_USERNAME_PASSWORD);
         }
 
         // 查询用户
-        User UserDB = userService.findByUsername(user.getUsername());
+        User userDB = userService.findByUsername(user.getUsername());
+
+        // 用户不存在
+        if (userDB == null) {
+            return Result.of(UserStatusCode.USER_NOT_FOUND);
+        }
 
         // 验证密码
-        if (UserDB == null || !passwordEncoder.matches(user.getPassword(), UserDB.getPassword())) {
-            return Result.error("用户名或密码错误");
+        if (!passwordEncoder.matches(user.getPassword(), userDB.getPassword())) {
+            return Result.of(UserStatusCode.PASSWORD_ERROR);
         }
 
         // 生成JWT令牌
         Map<String, Object> claims = new HashMap<>();
-        claims.put("username", UserDB.getUsername());
-        claims.put("id", UserDB.getUserId()); // Better to use ID instead of password
-        String token = jwtUtils.getToken(claims);
+        claims.put("username", userDB.getUsername());
+        claims.put("id", userDB.getUserId());
+        String token = jwtutils.getToken(claims);
 
-        // Store token in Redis with expiration matching JWT expiration
-        // Convert milliseconds to seconds for Redis expiration
-        redisUtils.set("token:" + UserDB.getUsername(), token, 604800); // 7 days in seconds
+        // 存储token到Redis
+        redisUtils.set("token:" + userDB.getUsername(), token, 604800);
 
         // 构建响应数据
         Map<String, Object> responseData = new HashMap<>();
         responseData.put("token", token);
+        userDB.setPassword(null);
+        responseData.put("user", userDB);
 
-        // 不返回密码
-        UserDB.setPassword(null);
-        responseData.put("user", UserDB);
-
-        return Result.success("登录成功", responseData);
+        return Result.of(UserStatusCode.SUCCESS, responseData);
     }
-
-//        @PostMapping("/login")
-//    @Operation(summary = "用户登录", description = "验证用户凭据并返回JWT令牌")
-//    @SuppressWarnings("rawtypes")
-//    @ApiResponses(value = {
-//            @ApiResponse(responseCode = "200", description = "登录成功，返回token和用户信息", content = @Content(schema = @Schema(implementation = Result.class))),
-//            @ApiResponse(responseCode = "400", description = "参数错误或登录失败", content = @Content(schema = @Schema(implementation = Result.class)))
-//    })
-//    public Result login(@RequestBody User user) {
-//        // 参数验证
-//        if (user.getUsername() == null || user.getUsername().trim().isEmpty() ||
-//                user.getPassword() == null || user.getPassword().trim().isEmpty()) {
-//            return Result.error("用户名和密码不能为空");
-//        }
-//
-//        // 查询用户
-//        User UserDB = userService.findByUsername(user.getUsername());
-//
-//        // 验证密码
-//        if (UserDB == null || !passwordEncoder.matches(user.getPassword(), UserDB.getPassword())) {
-//            return Result.error("用户名或密码错误");
-//        }
-//
-//        // 构建响应数据
-//        Map<String, Object> responseData = new HashMap<>();
-//
-//        // 不返回密码
-//        UserDB.setPassword(null);
-//        responseData.put("user", UserDB);
-//
-//        return Result.success("登录成功", responseData);
-//    }
 
     @PostMapping("/logout")
     @Operation(summary = "用户退出", description = "退出登录并使token失效")
-    @SuppressWarnings("rawtypes")
     @ApiResponse(responseCode = "200", description = "退出成功", content = @Content(schema = @Schema(implementation = Result.class)))
-    public Result logout(@RequestHeader("Authorization") String token) {
+    public Result<String> logout(@RequestHeader("Authorization") String token) {
         try {
             // Remove "Bearer " prefix if present
             if (token != null && token.startsWith("Bearer ")) {
@@ -146,7 +114,7 @@ public class UserController {
             }
 
             // Verify the token to get the username
-            DecodedJWT jwt = jwtUtils.verify(token);
+            DecodedJWT jwt = jwtutils.verify(token);
             String username = jwt.getClaim("username").asString();
 
             // Delete token from Redis
