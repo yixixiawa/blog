@@ -5,6 +5,7 @@ interface UserData {
     password: string;
 }
 
+// 更新接口定义，与后端Result类结构匹配
 interface UserResponse {
     code: number;
     message: string;

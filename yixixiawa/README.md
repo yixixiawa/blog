@@ -12,3 +12,6 @@ sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyring
 4/9
 docker存在无法访问外网的问题就放弃使用 ，直接使用了apt安装了redis，效果都一样？
 /etc/redis/redis.conf 修改redis信息
+
+4/10
+今天刷了一天蓝桥，没怎么赶进度，今天尝试把redis的jwttoken自己写一遍，之后预计的更新就是

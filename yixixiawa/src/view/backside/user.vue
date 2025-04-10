@@ -42,7 +42,7 @@ onMounted(() => {
   const sessionRestored = userStore.restoreUserSession();
   if (sessionRestored) {
     ElMessage.success('已恢复登录状态');
-    router.push('/dashboard');
+    router.push('/backside');
   }
 });
 
@@ -62,24 +62,32 @@ const rules = reactive<FormRules>({
   ]
 });
 
+// 更新登录方法
 const login = async () => {
   // 表单验证
-  await formRef.value?.validate(async (valid) => {
+  if (!formRef.value) return;
+  
+  await formRef.value.validate(async (valid) => {
     if (valid) {
       loading.value = true;
       try {
         // 调用登录方法
         const response = await user.login(form.username, form.password);
+        
+        // 根据后端状态码判断登录结果
+        // 后端 LoginStatusCode.SUCCESS 的 code 是 200
         if (response.code === 200) {
           // 登录成功，存储用户信息
           userStore.setUserData(response.data.token, response.data.user);
-          ElMessage.success(response.message);
+          ElMessage.success(response.message); // 显示成功消息
           router.push('/backside');
         } else {
+          // 登录失败，显示错误信息
           ElMessage.error(response.message);
         }
-      } catch (error) {
-        ElMessage.error('登录失败，请稍后重试');
+      } catch (error: any) {
+        // 捕获网络错误或其他异常
+        ElMessage.error(error.message || '登录失败，请稍后重试');
       } finally {
         loading.value = false;
       }
@@ -87,7 +95,8 @@ const login = async () => {
       ElMessage.error('请填写正确的用户名和密码');
     }
   });
-}
+};
+
 // 处理表单提交
 const handleSubmit = () => {
   login();
