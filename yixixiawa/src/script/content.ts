@@ -9,6 +9,9 @@ interface ContentItem {
     updateTime?: string;
     briefIntroduction?: string;
     viewCount?: number;
+    code : string;
+    tags: string;
+    message : string;
 }
 
 // 文章API接口

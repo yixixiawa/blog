@@ -1,6 +1,7 @@
 package com.example.demo.Controller;
 
 import com.example.demo.Bean.Content;
+import com.example.demo.response.Enum.ContentStatusCode;
 import com.example.demo.response.Result;
 import com.example.demo.Service.ContentService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -20,19 +21,19 @@ public class BacksideController {
     private ContentService contentService;
 
     @SuppressWarnings("rawtypes")
-    @GetMapping("/data")
+    @GetMapping("/datacontent")
     public Result getData() {
         return Result.success(contentService.listObjs());
     }
 
     @SuppressWarnings("rawtypes")
-    @PostMapping("/insert")
+    @PostMapping("/insertcontent")
     public Result insertData(@RequestBody Content content) {
         LocalDateTime now = LocalDateTime.now();
         content.setCreateTime(String.valueOf(now));
         content.setUpdateTime(String.valueOf(now));
         content.setUserId(1);
-        return Result.success("插入成功", contentService.saveBatch(Collections.singletonList(content)));
+        return Result.of(ContentStatusCode.SUCCESS);
     }
 
     @SuppressWarnings("rawtypes")
@@ -42,5 +43,11 @@ public class BacksideController {
         content.setUpdateTime(String.valueOf(now));
         content.setUserId(1);
         return Result.success("更新成功", contentService.updateById(content));
+    }
+
+    @GetMapping("/gettag")
+    public Result getTag() {
+
+        return Result.success(Collections.emptyList());
     }
 }

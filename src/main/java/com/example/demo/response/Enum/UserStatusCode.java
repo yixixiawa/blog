@@ -6,14 +6,17 @@ import lombok.Getter;
 public enum UserStatusCode {
 
     SUCCESS(200, "登录成功"),
-    PASSWORD_ERROR(201, "密码错误"),
-    USER_NOT_FOUND(202, "用户不存在"),
-    EMPTY_USERNAME_PASSWORD(203, "用户名或密码为空"),
-    ACCOUNT_LOCKED(204, "账号已被锁定"),
-    ACCOUNT_DISABLED(205, "账号已被禁用"),
-    ACCOUNT_EXPIRED(206, "账号已过期"),
-    TOKEN_EXPIRED(207, "令牌已过期"),
-    TOKEN_INVALID(208, "令牌无效"),
+    REGISTER_SUCCESS(201, "注册成功"),
+    PASSWORD_ERROR(202, "密码错误"),
+    USER_NOT_FOUND(203, "用户不存在"),
+    USER_BEEN_ACTIVE(204, "用户名已被使用"),
+    EMPTY_USERNAME_PASSWORD(205, "用户名或密码为空"),
+
+    ACCOUNT_DISABLED(206, "账号已被禁用"),
+    ACCOUNT_EXPIRED(207, "账号已过期"),
+    TOKEN_EXPIRED(208, "令牌已过期"),
+    TOKEN_INVALID(209, "令牌无效"),
+    ACCOUNT_LOCKED(210, "账号已被锁定"),
     SYSTEM_ERROR(500, "系统错误");
 
     private final int code;

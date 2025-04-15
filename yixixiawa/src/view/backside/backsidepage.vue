@@ -36,18 +36,23 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import content from '@/script/content'
+import user from '@/script/user'
 import { removePrivateRoutes } from '@/script/router'
+import { useUserStore } from '@/store/userstore'
 
 const router = useRouter()
+const userStore = useUserStore()
 const username = ref('')
 const avatarUrl = ref('https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png')
 
 // 获取用户信息
 onMounted(() => {
-  const userStr = localStorage.getItem('user')
-  if (userStr) {
-    const user = JSON.parse(userStr)
-    username.value = user.username
+  const userData = userStore.userInfo;
+  if (userData) {
+    username.value = userData.username
+  } else {
+    // 如果没有用户信息，可能是未登录状态，重定向到登录页
+    router.push('/login')
   }
 })
 
@@ -62,26 +67,19 @@ const form = ref({
 })
 const formRef = ref()
 
-const rules = {
-  title: [
-    { required: true, message: '请输入标题', trigger: 'blur' },
-    { min: 1, max: 50, message: '长度在 1 到 50 个字符', trigger: 'blur' }
-  ],
-  content: [
-    { required: true, message: '请输入内容', trigger: 'blur' },
-    { min: 1, max: 10000, message: '长度在 1 到 10000 个字符', trigger: 'blur' }
-  ]
-}
 
 // 获取文章列表
 const fetchArticles = async () => {
   try {
     const response = await content.getArticles()
-    if (response.data.code === 200) {
-      articles.value = response.data.data
+    // 直接访问响应数据，无需 .data 嵌套
+    if (response.code === 200) {
+      articles.value = response.data
+    } else {
+      ElMessage.error(response.message || '获取文章列表失败')
     }
-  } catch (error) {
-    ElMessage.error('获取文章列表失败')
+  } catch (error: any) {
+    ElMessage.error(error.message || '获取文章列表失败')
   }
 }
 
@@ -92,12 +90,15 @@ const handleDelete = async (row) => {
       type: 'warning'
     })
     const response = await content.deleteArticle(row.id)
-    if (response.data.code === 200) {
-      ElMessage.success('删除成功')
+    // 直接访问响应数据，无需 .data 嵌套
+    if (response.code === 200) {
+      ElMessage.success(response.message || '删除成功')
       await fetchArticles()
+    } else {
+      ElMessage.error(response.message || '删除失败')
     }
-  } catch (error) {
-    ElMessage.error('删除失败')
+  } catch (error: any) {
+    ElMessage.error(error.message || '删除失败')
   }
 }
 
@@ -112,30 +113,50 @@ const handleSubmit = async () => {
           ? await content.updateArticle(form.value.id, form.value)
           : await content.addArticle(form.value)
 
-        if (response.data.code === 200) {
-          ElMessage.success(form.value.id ? '更新成功' : '新增成功')
+        // 直接访问响应数据，无需 .data 嵌套
+        if (response.code === 200) {
+          ElMessage.success(response.message || (form.value.id ? '更新成功' : '新增成功'))
           dialogVisible.value = false
           await fetchArticles()
+        } else {
+          ElMessage.error(response.message || (form.value.id ? '更新失败' : '新增失败'))
         }
-      } catch (error) {
-        ElMessage.error(form.value.id ? '更新失败' : '新增失败')
+      } catch (error: any) {
+        ElMessage.error(error.message || (form.value.id ? '更新失败' : '新增失败'))
       }
     }
   })
 }
 
-const handleLogout = () => {
-  ElMessageBox.confirm('确定要退出登录吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    removePrivateRoutes(); // 清除动态路由
-    router.push('/');
-  });
-};
+// 退出登录
+const handleLogout = async () => {
+  try {
+    await ElMessageBox.confirm('确定要退出登录吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+    
+    try {
+      // 调用后端登出接口
+      const response = await user.logout()
+      
+      // 清除本地存储和状态
+      userStore.clearUserData()
+      removePrivateRoutes() // 清除动态路由
+      
+      // 显示成功消息
+      ElMessage.success(response.message || '退出登录成功')
+      
+      // 跳转到首页
+      router.push('/')
+    } catch (error: any) {
+      ElMessage.error(error.message || '退出登录失败')
+    }
+  } catch {
+    // 用户取消操作
+  }
+}
 </script>
 
 <style lang="sass">

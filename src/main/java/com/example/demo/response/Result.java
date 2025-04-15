@@ -1,5 +1,6 @@
 package com.example.demo.response;
 
+import com.example.demo.response.Enum.ContentStatusCode;
 import com.example.demo.response.Enum.GeneralStatusCode;
 import com.example.demo.response.Enum.UserStatusCode;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -77,6 +78,17 @@ public class Result<T> {
     public static <T> Result<T> of(UserStatusCode statusCode) {
         return new Result<>(statusCode.getCode(), statusCode.getMessage(), null);
     }
+
+//    有data
+    public static <T> Result<T> of(ContentStatusCode CSC, T data) {
+        return new Result<>(CSC.getCode(), CSC.getMessage(), data);
+    }
+
+//    无data
+    public static <T> Result<T> of(ContentStatusCode CSC) {
+        return new Result<>(CSC.getCode(), CSC.getMessage(), null);
+    }
+
 
     /**
      * 判断是否成功 (通用成功码为0，登录成功码为200)

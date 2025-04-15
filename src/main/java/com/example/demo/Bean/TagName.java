@@ -5,8 +5,8 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 @Data
-@TableName(value = "content_tag")
-public class tag
+@TableName(value = "tag")
+public class TagName
 {
     @TableId(value = "tag_id")
     private int tagId;

@@ -49,18 +49,18 @@ public class UserController {
         // 参数验证
         if (user.getUsername() == null || user.getUsername().trim().isEmpty() ||
                 user.getPassword() == null || user.getPassword().trim().isEmpty()) {
-            return Result.of(GeneralStatusCode.PARAM_ERROR, "用户名和密码不能为空");
+            return Result.of(GeneralStatusCode.PARAM_ERROR);
         }
 
         // 检查用户名是否已存在
         if (userService.findByUsername(user.getUsername()) != null) {
-            return Result.error("用户名已存在");
+            return Result.of(UserStatusCode.USER_BEEN_ACTIVE);
         }
         // 加密密码并保存用户
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userService.save(user);
 
-        return Result.success("注册成功");
+        return Result.of(UserStatusCode.REGISTER_SUCCESS);
     }
 
     @PostMapping("/login")

@@ -23,10 +23,7 @@ public enum GeneralStatusCode {
         this.code = code;
         this.message = message;
     }
-    
-    /**
-     * 根据状态码获取对应的枚举
-     */
+
     public static GeneralStatusCode getByCode(int code) {
         for (GeneralStatusCode statusCode : values()) {
             if (statusCode.getCode() == code) {
