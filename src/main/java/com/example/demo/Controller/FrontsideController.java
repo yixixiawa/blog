@@ -8,14 +8,12 @@ import com.example.demo.Service.TagService;
 import com.example.demo.response.Enum.ContentStatusCode;
 import com.example.demo.response.Result;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.HashMap;
@@ -41,7 +39,7 @@ public class FrontsideController {
     @PostMapping("/getdata")
     @SuppressWarnings("rawtypes")
     public Result getdata() {
-        List<Object> contents = contentService.listObjs();
+        List<Content> contents = contentService.list();
         if(contents == null || contents.isEmpty()){
             return Result.of(ContentStatusCode.ERROR_NOT_NULL);
         }
@@ -49,19 +47,14 @@ public class FrontsideController {
     }
 
     @Tag(name = "获取标签", description = "获取标签")
-@PostMapping("/gettag")
-@Operation(summary = "获取所有标签", description = "获取系统中所有的标签信息")
-@SuppressWarnings("rawtypes")
-    public Result getTag() {
-    // 使用 lambdaQuery 创建查询条件
+    @PostMapping("/getAllTag")
+    @Operation(summary = "获取所有标签", description = "获取系统中所有的标签信息")
+    @SuppressWarnings("rawtypes")
+    public Result getAllTag() {
     LambdaQueryWrapper<TagName> queryWrapper = new LambdaQueryWrapper<>();
 
-    // 可以添加筛选条件，例如：只获取某些特定标签
-    // queryWrapper.eq(TagName::getTagAlias, "热门");
-    // 或者按标签名称排序
     queryWrapper.orderByAsc(TagName::getTagId);
 
-    // 使用 listObjs 方法，将结果转换为我们需要的格式
     List<Map<String, Object>> tags = tagService.listObjs(queryWrapper, obj -> {
         TagName tag = (TagName) obj;
         Map<String, Object> map = new HashMap<>();
@@ -79,10 +72,10 @@ public class FrontsideController {
 }
 
     @Tag(name = "获取标签", description = "获取标签")
-    @PostMapping("/gettag")
+    @PostMapping("/getTagNameContent")
     @Operation(summary = "获取所有标签", description = "获取系统中所有的标签信息")
     @SuppressWarnings("rawtypes")
-    public Result getTagName(){
+    public Result getTagNameContent(){
         List<Tag> tags = tagService.listObjs();
         if (tags == null || tags.isEmpty()) {
             return Result.of(ContentStatusCode.ERROR_NOT_NULL);

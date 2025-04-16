@@ -1,6 +1,6 @@
 <template>
     <div :class="theme">
-        <app-header :title="'Welcome'" v-model:theme="theme" />
+        <app-header :title="'Welcome'" v-model:theme="theme" /> 
         <el-container class="home-container">
             <el-main class="content-container">
                 <el-row :gutter="20">
@@ -31,6 +31,7 @@
 import { ref, onMounted } from "vue"
 import '@/script/content'
 import ContentItem from '@/script/content'
+import Tag from '@/script/Tag'
 import AppHeader from '@/components/AppHeader.vue'
 
 const content = ref([]);
@@ -40,42 +41,12 @@ const error = ref('');
 // 切换主题
 const theme = ref('light');
 
-// 获取内容数据
 async function getContentdata() {
     loading.value = true;
     error.value = '';
-    try {
-        const response = await ContentItem.getContentItem();
-        console.log('API Response raw:', response);
-
-        // Check if response has a data property and handle accordingly
-        if (response && response.data) {
-            // Check if response.data is an array
-            if (Array.isArray(response.data)) {
-                content.value = response.data;
-            }
-            // If response.data contains a nested data property (common API pattern)
-            else if (response.data.data && Array.isArray(response.data.data)) {
-                content.value = response.data.data;
-            }
-            // If response.data is an object with content items
-            else if (typeof response.data === 'object') {
-                content.value = [response.data];
-            }
-
-            console.log('Processed content data:', content.value);
-        } else {
-            console.error('Unexpected API response format:', response);
-            error.value = '获取数据格式不正确';
-        }
-    } catch (err) {
-        console.error('Failed to fetch content:', err);
-        error.value = '获取数据失败，请稍后再试';
-    } finally {
-        loading.value = false;
-    }
+    const res = await ContentItem.getContentItem();
+    content.value = res.data;
 }
-
 // 在组件挂载后获取数据
 onMounted(() => {
     getContentdata();

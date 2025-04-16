@@ -13,7 +13,4 @@ public class TagServiceImpl extends ServiceImpl<TagMapper, TagName> implements T
     @Autowired
     private TagMapper tagMapper;
 
-    @Autowired
-    private TagService tagService;
-
 }
