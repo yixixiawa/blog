@@ -23,7 +23,8 @@ apiClient.interceptors.request.use(
 // 响应拦截器 - 处理常见错误
 apiClient.interceptors.response.use(
   response => {
-    return response;
+    // 直接返回响应数据，而不是整个响应对象
+    return response.data;
   },
   error => {
     // 处理 401 错误（未授权）
@@ -31,7 +32,8 @@ apiClient.interceptors.response.use(
       console.log('未授权或登录已过期');
       localStorage.removeItem('auth_token');
       localStorage.removeItem('user_info');
-      // 可以添加重定向到登录页的逻辑
+      // 这里可以添加重定向到登录页的逻辑，例如：
+      // window.location.href = '/login';
     }
     return Promise.reject(error);
   }

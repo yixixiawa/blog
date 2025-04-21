@@ -2,6 +2,7 @@ package com.example.demo.response;
 
 import com.example.demo.response.Enum.ContentStatusCode;
 import com.example.demo.response.Enum.GeneralStatusCode;
+import com.example.demo.response.Enum.TagStatusCode;
 import com.example.demo.response.Enum.UserStatusCode;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -89,10 +90,16 @@ public class Result<T> {
         return new Result<>(CSC.getCode(), CSC.getMessage(), null);
     }
 
+// 无data
+    public static <T> Result<T> of(TagStatusCode CSC) {
+        return new Result<>(CSC.getCode(), CSC.getMessage(), null);
+    }
 
-    /**
-     * 判断是否成功 (通用成功码为0，登录成功码为200)
-     */
+//    有data
+    public static <T> Result<T> of(TagStatusCode CSC, T data) {
+        return new Result<>(CSC.getCode(), CSC.getMessage(), data);
+    }
+
     public boolean isSuccess() {
         return this.code == SUCCESS_CODE || this.code == UserStatusCode.SUCCESS.getCode();
     }

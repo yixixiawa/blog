@@ -1,4 +1,4 @@
-import apiClient from "@/script/axios"
+import apiClient from "@/script/axios";
 
 export default {
   // 登录
@@ -13,7 +13,7 @@ export default {
   
   // 退出登录
   logout() {
-    // 发送登出请求时不带认证头，避免认证失败
+    // 不需要传递认证头
     return apiClient.post('/user/logout', {}, {
       headers: { 'Authorization': '' }
     });

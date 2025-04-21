@@ -1,5 +1,7 @@
 import { defineStore } from 'pinia';
 import apiClient from '@/script/axios';
+import { ref } from 'vue';
+
 
 export interface UserInfo {
     id?: number;

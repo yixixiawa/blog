@@ -1,8 +1,8 @@
 package com.example.demo.Controller;
 
-import com.example.demo.Bean.Content;
 import com.example.demo.response.Enum.ContentStatusCode;
 import com.example.demo.response.Result;
+import com.example.demo.Bean.Content;
 import com.example.demo.Service.ContentService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +23,7 @@ public class BacksideController {
     @SuppressWarnings("rawtypes")
     @GetMapping("/datacontent")
     public Result getData() {
-        return Result.success(contentService.listObjs());
+        return Result.success(contentService.list());
     }
 
     @SuppressWarnings("rawtypes")
@@ -33,7 +33,10 @@ public class BacksideController {
         content.setCreateTime(String.valueOf(now));
         content.setUpdateTime(String.valueOf(now));
         content.setUserId(1);
-        return Result.of(ContentStatusCode.SUCCESS);
+        boolean result = contentService.save(content);
+        return result 
+            ? Result.of(ContentStatusCode.SUCCESS)
+            : Result.of(ContentStatusCode.ERROR);
     }
 
     @SuppressWarnings("rawtypes")
@@ -46,8 +49,8 @@ public class BacksideController {
     }
 
     @GetMapping("/gettag")
+    @SuppressWarnings("rawtypes")
     public Result getTag() {
-
         return Result.success(Collections.emptyList());
     }
 }

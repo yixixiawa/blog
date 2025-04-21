@@ -1,12 +1,13 @@
 package com.example.demo.Controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.example.demo.Bean.Content;
-import com.example.demo.Bean.TagName;
 import com.example.demo.Service.ContentService;
 import com.example.demo.Service.TagService;
 import com.example.demo.response.Enum.ContentStatusCode;
 import com.example.demo.response.Result;
+import com.example.demo.Bean.Content;
+import com.example.demo.Bean.TagName;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -51,32 +52,33 @@ public class FrontsideController {
     @Operation(summary = "获取所有标签", description = "获取系统中所有的标签信息")
     @SuppressWarnings("rawtypes")
     public Result getAllTag() {
-    LambdaQueryWrapper<TagName> queryWrapper = new LambdaQueryWrapper<>();
+        LambdaQueryWrapper<TagName> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.orderByAsc(TagName::getTagId);
+        
+        List<TagName> tagList = tagService.list(queryWrapper);
+        
+        if (tagList.isEmpty()) {
+            return Result.of(ContentStatusCode.ERROR_NOT_NULL);
+        }
+        
+        List<Map<String, Object>> tags = new java.util.ArrayList<>();
+        for (TagName tag : tagList) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", tag.getTagId());
+            map.put("name", tag.getTagName());
+            map.put("alias", tag.getTagAlias());
+            tags.add(map);
+        }
 
-    queryWrapper.orderByAsc(TagName::getTagId);
-
-    List<Map<String, Object>> tags = tagService.listObjs(queryWrapper, obj -> {
-        TagName tag = (TagName) obj;
-        Map<String, Object> map = new HashMap<>();
-        map.put("id", tag.getTagId());
-        map.put("name", tag.getTagName());
-        map.put("alias", tag.getTagAlias());
-        return map;
-    });
-
-    if (tags.isEmpty()) {
-        return Result.of(ContentStatusCode.ERROR_NOT_NULL);
+        return Result.of(ContentStatusCode.SUCCESS, tags);
     }
-
-    return Result.of(ContentStatusCode.SUCCESS, tags);
-}
 
     @Tag(name = "获取标签", description = "获取标签")
     @PostMapping("/getTagNameContent")
     @Operation(summary = "获取所有标签", description = "获取系统中所有的标签信息")
     @SuppressWarnings("rawtypes")
-    public Result getTagNameContent(){
-        List<Tag> tags = tagService.listObjs();
+    public Result getTagNameContent() {
+        List<TagName> tags = tagService.list();
         if (tags == null || tags.isEmpty()) {
             return Result.of(ContentStatusCode.ERROR_NOT_NULL);
         }

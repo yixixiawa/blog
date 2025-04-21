@@ -38,7 +38,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import content from '@/script/content'
 import user from '@/script/user'
 import { removePrivateRoutes } from '@/script/router'
-import { useUserStore } from '@/script/store' // 更新引用路径
+import { useUserStore } from '@/script/store'
 
 const router = useRouter()
 const userStore = useUserStore()

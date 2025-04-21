@@ -106,25 +106,35 @@ public class UserController {
     @PostMapping("/logout")
     @Operation(summary = "用户退出", description = "退出登录并使token失效")
     @ApiResponse(responseCode = "200", description = "退出成功", content = @Content(schema = @Schema(implementation = Result.class)))
-    public Result<String> logout(@RequestHeader("Authorization") String token) {
+    public Result<String> logout(@RequestHeader(value = "Authorization", required = false) String token) {
         try {
+            // 如果没有提供token，直接返回成功
+            if (token == null || token.isEmpty()) {
+                return Result.success("退出登录成功");
+            }
+
             // Remove "Bearer " prefix if present
-            if (token != null && token.startsWith("Bearer ")) {
+            if (token.startsWith("Bearer ")) {
                 token = token.substring(7);
             }
 
-            // Verify the token to get the username
-            DecodedJWT jwt = jwtutils.verify(token);
-            String username = jwt.getClaim("username").asString();
+            // 尝试验证token并获取用户名
+            try {
+                DecodedJWT jwt = jwtutils.verify(token);
+                String username = jwt.getClaim("username").asString();
 
-            // Delete token from Redis
-            if (username != null) {
-                redisUtils.delete("token:" + username);
+                // Delete token from Redis
+                if (username != null) {
+                    redisUtils.delete("token:" + username);
+                }
+            } catch (Exception e) {
+                // 如果token验证失败，忽略异常，仍然返回退出成功
+                System.out.println("Token verification failed during logout: " + e.getMessage());
             }
 
             return Result.success("退出登录成功");
         } catch (Exception e) {
-            return Result.error("退出登录失败: " + e.getMessage());
+            return Result.success("退出登录成功"); // 即使发生错误，也返回成功
         }
     }
 }
