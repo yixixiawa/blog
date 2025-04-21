@@ -38,7 +38,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import content from '@/script/content'
 import user from '@/script/user'
 import { removePrivateRoutes } from '@/script/router'
-import { useUserStore } from '@/store/userstore'
+import { useUserStore } from '@/script/store' // 更新引用路径
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -138,20 +138,28 @@ const handleLogout = async () => {
     })
     
     try {
-      // 调用后端登出接口
-      const response = await user.logout()
+      // 先在本地清除用户会话
+      userStore.clearUserSession()
+      // 清除动态路由
+      removePrivateRoutes()
       
-      // 清除本地存储和状态
-      userStore.clearUserData()
-      removePrivateRoutes() // 清除动态路由
+      try {
+        // 尝试调用后端登出接口，但不依赖其成功
+        await user.logout()
+      } catch (error) {
+        console.error('登出API调用失败，但已在前端完成登出', error)
+      }
       
       // 显示成功消息
-      ElMessage.success(response.message || '退出登录成功')
+      ElMessage.success('退出登录成功')
       
-      // 跳转到首页
-      router.push('/')
-    } catch (error: any) {
-      ElMessage.error(error.message || '退出登录失败')
+      // 跳转到登录页
+      router.push('/login')
+    } catch (error) {
+      // 即使出现错误，也确保用户被登出
+      console.error('退出过程中出现问题', error)
+      ElMessage.warning('退出过程中出现问题，但已完成登出')
+      router.push('/login')
     }
   } catch {
     // 用户取消操作

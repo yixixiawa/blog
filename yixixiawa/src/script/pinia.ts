@@ -1,9 +1,4 @@
 import { defineStore } from 'pinia';
-<<<<<<< HEAD
-import { ref } from 'vue';
-=======
-import { ref, reactive } from 'vue';
->>>>>>> 545df5622ebab9ea598d250a91004f81e57fad2e
 import apiClient from '@/script/axios';
 
 export interface UserInfo {

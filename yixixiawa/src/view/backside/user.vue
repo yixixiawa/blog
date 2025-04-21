@@ -27,7 +27,7 @@ import user from '@/script/user';
 import router from "@/script/router";
 import { ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
-import { useUserStore } from '@/store/userstore'; // 添加这一行导入 userStore
+import { useUserStore } from '@/script/store'; // 更新引用路径
 
 // 创建表单引用和状态
 const formRef = ref<FormInstance>();
@@ -71,19 +71,18 @@ const login = async () => {
     if (valid) {
       loading.value = true;
       try {
-        // 调用登录方法
+        // 调用登录方法，正确传递参数
         const response = await user.login(form.username, form.password);
         
         // 根据后端状态码判断登录结果
-        // 后端 LoginStatusCode.SUCCESS 的 code 是 200
-        if (response.code === 200) {
+        if (response.data && response.data.code === 200) {
           // 登录成功，存储用户信息
-          userStore.setUserData(response.data.token, response.data.user);
-          ElMessage.success(response.message); // 显示成功消息
+          userStore.setUserData(response.data.data.token, response.data.data.user);
+          ElMessage.success(response.data.message || '登录成功'); 
           router.push('/backside');
         } else {
           // 登录失败，显示错误信息
-          ElMessage.error(response.message);
+          ElMessage.error(response.data?.message || '登录失败');
         }
       } catch (error: any) {
         // 捕获网络错误或其他异常

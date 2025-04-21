@@ -1,42 +1,26 @@
-import apiClient from './axios';
+import apiClient from "@/script/axios"
 
-interface UserData {
-    username: string;
-    password: string;
-}
-
-// 更新接口定义，与后端Result类结构匹配
-interface UserResponse {
-    code: number;
-    message: string;
-    data: {
-        token: string;
-        user: any;
-    };
-}
-
-// 用户API接口
-const user = {
-    // 登录
-    login(username: string, password: string): Promise<UserResponse> {
-        const data = { username, password };
-        return apiClient.post('/user/login', data);
-    },
-
-    // 注册
-    register(data: UserData) {
-        return apiClient.post('/user/register', data);
-    },
-
-    // 获取用户信息
-    getUserInfo() {
-        return apiClient.get('/user/info');
-    },
-
-    // 登出
-    logout() {
-        return apiClient.post('/user/logout');
-    }
+export default {
+  // 登录
+  login(username: string, password: string) {
+    return apiClient.post('/user/login', { username, password });
+  },
+  
+  // 注册
+  register(data: { username: string; password: string }) {
+    return apiClient.post('/user/register', data);
+  },
+  
+  // 退出登录
+  logout() {
+    // 发送登出请求时不带认证头，避免认证失败
+    return apiClient.post('/user/logout', {}, {
+      headers: { 'Authorization': '' }
+    });
+  },
+  
+  // 获取用户信息
+  getUserInfo() {
+    return apiClient.get('/user/info');
+  }
 };
-
-export default user;
