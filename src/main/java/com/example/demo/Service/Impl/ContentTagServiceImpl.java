@@ -1,7 +1,6 @@
 package com.example.demo.Service.Impl;
 
 import com.example.demo.Service.ContentTagService;
-import com.example.demo.Bean.ContentTag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;

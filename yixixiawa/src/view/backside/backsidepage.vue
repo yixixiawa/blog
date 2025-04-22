@@ -113,7 +113,6 @@ const handleSubmit = async () => {
           ? await content.updateArticle(form.value.id, form.value)
           : await content.addArticle(form.value)
 
-        // 直接访问响应数据，无需 .data 嵌套
         if (response.code === 200) {
           ElMessage.success(response.message || (form.value.id ? '更新成功' : '新增成功'))
           dialogVisible.value = false
