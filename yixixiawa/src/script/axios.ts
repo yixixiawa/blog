@@ -1,39 +1,76 @@
-import axios from 'axios';
+import axios from "axios";
+import { ElMessage } from 'element-plus';
+import router from './router';
 
-// 创建 axios 实例
+// 创建axios实例
 const apiClient = axios.create({
-  baseURL: '/api', // 使用相对路径，由Vite代理处理
-  timeout: 10000
+  baseURL: "/api",
+  timeout: 10000,
+  headers: {
+    "Content-Type": "application/json",
+    "Accept": "application/json"
+  }
 });
 
-// 请求拦截器 - 添加 token 到请求头
+// 请求拦截器 - 添加认证token
 apiClient.interceptors.request.use(
-  config => {
+  (config) => {
+    // 登录请求不添加token
+    if (config.url === '/user/login' || config.url === '/user/register') {
+      return config;
+    }
+    
     const token = localStorage.getItem('auth_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
-  error => {
+  (error) => {
     return Promise.reject(error);
   }
 );
 
 // 响应拦截器 - 处理常见错误
 apiClient.interceptors.response.use(
-  response => {
-    // 直接返回响应数据，而不是整个响应对象
-    return response.data;
+  (response) => {
+    return response;
   },
-  error => {
-    // 处理 401 错误（未授权）
-    if (error.response && error.response.status === 401) {
-      console.log('未授权或登录已过期');
-      localStorage.removeItem('auth_token');
-      localStorage.removeItem('user_info');
-      // 这里可以添加重定向到登录页的逻辑，例如：
-      // window.location.href = '/login';
+  (error) => {
+    // 忽略登录相关请求的错误处理
+    const isAuthRequest = error.config && 
+      (error.config.url === '/user/login' || 
+       error.config.url === '/user/register');
+       
+    if (isAuthRequest) {
+      return Promise.reject(error);
+    }
+    
+    if (error.response) {
+      switch (error.response.status) {
+        case 401:
+          ElMessage.error('未授权，请重新登录');
+          localStorage.removeItem('auth_token');
+          localStorage.removeItem('user_info');
+          router.push('/login');
+          break;
+        case 403:
+          ElMessage.error('权限不足，无法访问');
+          // 不要自动清除token，让用户自己决定是否退出
+          break;
+        case 404:
+          ElMessage.error('请求的资源不存在');
+          break;
+        case 500:
+          ElMessage.error('服务器错误，请稍后再试');
+          break;
+        default:
+          ElMessage.error(`请求错误: ${error.response.status}`);
+      }
+    } else if (error.request) {
+      ElMessage.error('无法连接到服务器，请检查网络连接');
+    } else {
+      ElMessage.error(`请求配置错误: ${error.message}`);
     }
     return Promise.reject(error);
   }

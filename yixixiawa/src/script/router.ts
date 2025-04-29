@@ -5,6 +5,7 @@ import user from "@/view/backside/user.vue";
 import backside from "@/view/backside/backsidepage.vue";
 import article from "@/view/backside/article.vue";
 import { ElMessage } from 'element-plus';
+import axios from 'axios';
 
 // 公共路由
 const publicRoutes: RouteRecordRaw[] = [
@@ -22,11 +23,6 @@ const publicRoutes: RouteRecordRaw[] = [
     path: '/login',
     name: 'login',
     component: user,
-  },
-  {
-    path: '/backside',
-    name: 'backside',
-    component: backside,
   }
 ];
 
@@ -39,6 +35,11 @@ const privateRoutes: RouteRecordRaw[] = [
     meta: { requiresAuth: true },
     children: [
       {
+        path: '',
+        name: 'backsideDefault',  // 添加名称解决警告
+        redirect: { name: 'article' }
+      },
+      {
         path: 'article',
         name: 'article',
         component: article,
@@ -50,56 +51,57 @@ const privateRoutes: RouteRecordRaw[] = [
 
 const router = createRouter({
   history: createWebHistory(),
-  routes: publicRoutes
+  routes: [...publicRoutes, ...privateRoutes]
 });
 
 // 全局前置守卫
 router.beforeEach(async (to, _from, next) => {
-  const token = localStorage.getItem('token');
+  const token = localStorage.getItem('auth_token');
+  
+  // 检查路由是否存在
+  if (to.matched.length === 0) {
+    ElMessage.error('页面不存在');
+    next('/');
+    return;
+  }
 
   // 检查是否需要认证
   if (to.matched.some(record => record.meta.requiresAuth)) {
     if (!token) {
       ElMessage.warning('请先登录');
       next('/login');
-    } else {
-      // 如果路由还没有被添加，动态添加
-      if (!router.hasRoute('backside')) {
-        privateRoutes.forEach(route => {
-          router.addRoute(route);
-        });
-        // 触发重定向
-        next(to.fullPath);
-      } else {
-        next();
-      }
-    }
+      return;
+    } 
+    
+    // 验证token有效性 - 简化逻辑，避免阻止登录
+    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    next(); // 直接放行，后续API请求会验证权限
   } else {
-    // 如果是访问登录页面且已经有token，重定向到后台
+    // 处理不需要认证的路由
     if (to.path === '/login' && token) {
+      // 如果已登录又访问登录页，重定向到后台
       next('/backside');
     } else {
+      // 其他情况正常放行
       next();
     }
   }
 });
 
-// 登录成功后添加路由的函数
+// 登录成功后添加权限路由的函数
 export const addPrivateRoutes = () => {
-  privateRoutes.forEach(route => {
-    if (!router.hasRoute(route.name as string)) {
-      router.addRoute(route);
-    }
-  });
+  // 已经在创建路由时添加了所有路由，这里只进行页面刷新
+  router.replace(router.currentRoute.value.fullPath);
 };
 
-// 退出登录时清除动态路由的函数
+// 退出登录时清除路由和认证信息
 export const removePrivateRoutes = () => {
-  privateRoutes.forEach(route => {
-    if (router.hasRoute(route.name as string)) {
-      router.removeRoute(route.name as string);
-    }
-  });
+  // 清除所有认证相关信息
+  localStorage.removeItem('auth_token');
+  localStorage.removeItem('user_info');
+  
+  // 清除请求头中的授权信息
+  delete axios.defaults.headers.common['Authorization'];
 };
 
 export default router;

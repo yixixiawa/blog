@@ -51,7 +51,6 @@ onMounted(() => {
   if (userData) {
     username.value = userData.username
   } else {
-    // 如果没有用户信息，可能是未登录状态，重定向到登录页
     router.push('/login')
   }
 })
@@ -72,11 +71,10 @@ const formRef = ref()
 const fetchArticles = async () => {
   try {
     const response = await content.getArticles()
-    // 直接访问响应数据，无需 .data 嵌套
     if (response.code === 200) {
       articles.value = response.data
     } else {
-      ElMessage.error(response.message || '获取文章列表失败')
+      ElMessage.error(response.data.message || '获取文章列表失败')
     }
   } catch (error: any) {
     ElMessage.error(error.message || '获取文章列表失败')
@@ -92,10 +90,10 @@ const handleDelete = async (row) => {
     const response = await content.deleteArticle(row.id)
     // 直接访问响应数据，无需 .data 嵌套
     if (response.code === 200) {
-      ElMessage.success(response.message || '删除成功')
+      ElMessage.success(response.data.message || '删除成功')
       await fetchArticles()
     } else {
-      ElMessage.error(response.message || '删除失败')
+      ElMessage.error(response.data.message || '删除失败')
     }
   } catch (error: any) {
     ElMessage.error(error.message || '删除失败')
@@ -114,11 +112,11 @@ const handleSubmit = async () => {
           : await content.addArticle(form.value)
 
         if (response.code === 200) {
-          ElMessage.success(response.message || (form.value.id ? '更新成功' : '新增成功'))
+          ElMessage.success(response.data.message || (form.value.id ? '更新成功' : '新增成功'))
           dialogVisible.value = false
           await fetchArticles()
         } else {
-          ElMessage.error(response.message || (form.value.id ? '更新失败' : '新增失败'))
+          ElMessage.error(response.data.message || (form.value.id ? '更新失败' : '新增失败'))
         }
       } catch (error: any) {
         ElMessage.error(error.message || (form.value.id ? '更新失败' : '新增失败'))

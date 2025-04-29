@@ -24,17 +24,18 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue';
 import user from '@/script/user';
-import router from "@/script/router";
+import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
-import { useUserStore } from '@/script/store'; // 更新引用路径
+import { useUserStore } from '@/script/store';
 
 // 创建表单引用和状态
 const formRef = ref<FormInstance>();
 const loading = ref(false);
 
-// 获取用户 store
+// 获取用户 store 和路由
 const userStore = useUserStore();
+const router = useRouter();
 
 // 检查是否已登录
 onMounted(() => {
@@ -64,29 +65,24 @@ const rules = reactive<FormRules>({
 
 // 更新登录方法
 const login = async () => {
-  // 表单验证
   if (!formRef.value) return;
   
   await formRef.value.validate(async (valid) => {
     if (valid) {
       loading.value = true;
       try {
-        // 调用登录方法，正确传递参数
-        const response = await user.login(form.username, form.password);
+        // 使用更新后的user服务进行登录
+        const userData = await user.login({
+          username: form.username,
+          password: form.password
+        });
         
-        // 根据后端状态码判断登录结果
-        if (response.data && response.data.code === 200) {
-          // 登录成功，存储用户信息
-          userStore.setUserData(response.data.data.token, response.data.data.user);
-          ElMessage.success(response.data.message || '登录成功'); 
-          router.push('/backside');
-        } else {
-          // 登录失败，显示错误信息
-          ElMessage.error(response.data?.message || '登录失败');
-        }
+        // 登录成功，更新store并跳转
+        userStore.setUserData(userData.token, userData.user);
+        router.push('/backside');
       } catch (error: any) {
-        // 捕获网络错误或其他异常
-        ElMessage.error(error.message || '登录失败，请稍后重试');
+        console.error('登录失败:', error);
+        // 错误处理已经在user服务中完成
       } finally {
         loading.value = false;
       }

@@ -6,8 +6,10 @@ import lombok.Getter;
 public enum ContentStatusCode {
 
     SUCCESS(200, "操作成功"),
-    ERROR_NOT_NULL(400, "参数不允许为空"),
-    TAG_NO_CONTENT(401,"该标签暂时还没添加相关文章"),
+    ERROR_NOT_NULL(600, "参数不允许为空"),
+    ERROR_NOT_PERMISSION(601,"权限不足，无法进行添加操作"),
+    TAG_NO_CONTENT(602,"该标签暂时还没添加相关文章"),
+
     ERROR(500, "操作失败");
 
     private final int code;
