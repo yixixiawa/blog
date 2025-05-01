@@ -5,8 +5,11 @@
       <div class="header-left">
         <h1>后台管理系统</h1>
         <div class="nav-buttons">
-          <el-button type="text" @click="router.push('/backside/article')" class="nav-button">
+          <el-button type="text" @click="router.push('/backside/articlemanager')" class="nav-button">
             文章管理
+          </el-button>
+          <el-button type="text" @click="router.push('backside/tagsmanager')">
+            标签管理
           </el-button>
         </div>
       </div>

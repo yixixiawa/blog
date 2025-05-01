@@ -37,11 +37,11 @@ const privateRoutes: RouteRecordRaw[] = [
       {
         path: '',
         name: 'backsideDefault',  // 添加名称解决警告
-        redirect: { name: 'article' }
+        redirect: { name: 'articlemanager' }
       },
       {
-        path: 'article',
-        name: 'article',
+        path: 'articlemanager',
+        name: 'articlemanager',
         component: article,
         meta: { requiresAuth: true }
       }

@@ -44,8 +44,11 @@ const theme = ref('light');
 async function getContentdata() {
     loading.value = true;
     error.value = '';
-    const res = await ContentItem.getContentItem();
+    const res = await ContentItem.getArticles();
     content.value = res.data;
+    if(content.value != null){
+        loading.value = false;
+    }
 }
 // 在组件挂载后获取数据
 onMounted(() => {

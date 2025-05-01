@@ -52,7 +52,7 @@ const getDetailData = async () => {
 
   try {
     // 假设ContentItem有一个getContentDetail方法，如果没有，可以使用getContentItem后过滤
-    const response = await ContentItem.getContentItem()
+    const response = await ContentItem.getArticles()
     console.log('Detail API Response:', response)
 
     if (response && response.data) {

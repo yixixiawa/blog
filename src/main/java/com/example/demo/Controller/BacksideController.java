@@ -1,6 +1,7 @@
 package com.example.demo.Controller;
 
 import com.example.demo.response.Enum.ContentStatusCode;
+import com.example.demo.response.Enum.GeneralStatusCode;
 import com.example.demo.response.Result;
 import com.example.demo.Bean.Content;
 import com.example.demo.Service.ContentService;
@@ -71,10 +72,13 @@ public class BacksideController {
             Result.of(ContentStatusCode.ERROR, false);
     }
 
-    @GetMapping("/gettag")
+    @GetMapping("/getAllTag")
     @SuppressWarnings("rawtypes")
     @Operation(summary = "获取标签", description = "获取所有可用标签")
     public Result getTag() {
-        return Result.success(Collections.emptyList());
+        if(contentService == null){
+            return Result.of(ContentStatusCode.ERROR_NOT_NULL);
+        }
+        return Result.of(GeneralStatusCode.SUCCESS, contentService.list());
     }
 }
