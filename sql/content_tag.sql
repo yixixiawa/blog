@@ -1,13 +1,17 @@
-CREATE TABLE content_tag
+create table content_tag
 (
-    content_id  BIGINT NOT NULL,
-    tag_id      INT NOT NULL,
-    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (content_id, tag_id),
-    CONSTRAINT content_tag_ibfk_1 FOREIGN KEY (content_id) REFERENCES content (id) ON DELETE CASCADE,
-    CONSTRAINT content_tag_ibfk_2 FOREIGN KEY (tag_id) REFERENCES tag (tag_id) ON DELETE CASCADE
+    content_id  bigint                             not null,
+    tag_id      int                                not null,
+    create_time datetime default CURRENT_TIMESTAMP null,
+    primary key (content_id, tag_id),
+    constraint content_tag_ibfk_1
+        foreign key (content_id) references content (id)
+            on delete cascade,
+    constraint content_tag_ibfk_2
+        foreign key (tag_id) references tag (tag_id)
+            on delete cascade
 );
 
--- Keep the original index
-CREATE INDEX tag_id ON content_tag (tag_id);
+create index tag_id
+    on content_tag (tag_id);
 

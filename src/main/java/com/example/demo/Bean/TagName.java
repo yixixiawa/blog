@@ -32,4 +32,13 @@ public class TagName
     
     @Schema(description = "是否激活", example = "true")
     private Boolean isActive;
+    
+    @Schema(description = "标签图标", example = "icon-java")
+    private String icon;
+    
+    @Schema(description = "标签颜色", example = "#f56c6c")
+    private String color;
+    
+    @Schema(description = "显示顺序", example = "1")
+    private Integer displayOrder;
 }

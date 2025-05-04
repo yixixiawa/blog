@@ -4,6 +4,7 @@ import Detail from "@/view/Detail.vue";
 import user from "@/view/backside/user.vue";
 import backside from "@/view/backside/backsidepage.vue";
 import article from "@/view/backside/article.vue";
+import tagsmanager from "@/view/backside/TagManagement.vue"
 import { ElMessage } from 'element-plus';
 import axios from 'axios';
 
@@ -44,6 +45,11 @@ const privateRoutes: RouteRecordRaw[] = [
         name: 'articlemanager',
         component: article,
         meta: { requiresAuth: true }
+      },{
+        path:'tagsmanager',
+        name:'tagsmanager',
+        component:tagsmanager,
+        meta: { title: '标签管理', requiresAuth: true }
       }
     ]
   }

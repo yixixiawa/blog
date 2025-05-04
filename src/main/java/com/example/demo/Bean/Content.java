@@ -46,4 +46,10 @@ public class Content {
 
     @Schema(description = "是否置顶", example = "false")
     private Boolean isTop;
+    
+    @Schema(description = "缩略图URL", example = "https://example.com/image.jpg")
+    private String thumbnailUrl;
+    
+    @Schema(description = "封面图URL", example = "https://example.com/cover.jpg")
+    private String coverImageUrl;
 }

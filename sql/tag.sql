@@ -1,17 +1,23 @@
-CREATE TABLE tag
+create table tag
 (
-    tag_id      INT AUTO_INCREMENT PRIMARY KEY,
-    tag_name    VARCHAR(30) NOT NULL,
-    tag_alias   VARCHAR(30),
-    description VARCHAR(255),
-    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    is_active   BOOLEAN DEFAULT TRUE
+    tag_id        int auto_increment
+        primary key,
+    tag_name      varchar(30)                          not null,
+    tag_alias     varchar(30)                          null,
+    description   varchar(255)                         null,
+    create_time   datetime   default CURRENT_TIMESTAMP null,
+    update_time   datetime   default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP,
+    is_active     tinyint(1) default 1                 null,
+    icon          varchar(255)                         null comment '标签图标',
+    color         varchar(20)                          null comment '标签颜色',
+    display_order int        default 0                 null comment '显示顺序',
+    constraint uk_tag_name
+        unique (tag_name)
 );
 
--- Keep the original index
-CREATE INDEX idx_tag_name ON tag (tag_name);
+create index idx_tag_name
+    on tag (tag_name);
 
--- Add uniqueness constraint to prevent duplicate tags
-ALTER TABLE tag ADD CONSTRAINT uk_tag_name UNIQUE (tag_name);
+create index idx_tag_active_order
+    on tag (is_active, display_order);
 

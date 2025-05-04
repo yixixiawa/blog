@@ -24,9 +24,42 @@
     margin: 30px 0
     text-align: center
 
+  .el-table
+    background: rgba(255, 255, 255, 0.8)
+    border-radius: 6px
+    
+    .el-table__header-wrapper th
+      background: rgba(64, 158, 255, 0.1)
+      color: #303133
+      font-weight: bold
+      
+    .el-table__row:hover > td
+      background: rgba(64, 158, 255, 0.1)
+  
+  .el-pagination
+    margin-top: 20px
+    justify-content: center
+
 // Dark theme adjustments
 .dark .tag-management-container
   background: rgba(0, 0, 0, 0.3)
   
   .header
     border-bottom-color: rgba(42, 48, 60, 0.7)
+    
+  .el-table
+    background: rgba(48, 49, 51, 0.7)
+    color: #E4E7ED
+    
+    .el-table__header-wrapper th
+      background: rgba(0, 0, 0, 0.3)
+      color: #E4E7ED
+      
+    .el-table__row
+      background: transparent
+      
+      &:hover > td
+        background: rgba(64, 158, 255, 0.1)
+        
+    .el-table__cell
+      border-bottom-color: rgba(235, 238, 245, 0.1)

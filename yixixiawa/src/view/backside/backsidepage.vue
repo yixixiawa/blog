@@ -1,14 +1,16 @@
 <template>
   <el-container class="backside-container">
-    <!-- 头部部分保持不变 -->
+    <!-- 头部部分 -->
     <el-header class="header">
       <div class="header-left">
         <h1>后台管理系统</h1>
         <div class="nav-buttons">
-          <el-button type="text" @click="router.push('/backside/articlemanager')" class="nav-button">
+          <el-button type="text" @click="router.push('/backside/articlemanager')" class="nav-button"
+            :class="{ active: isActive('articlemanager') }">
             文章管理
           </el-button>
-          <el-button type="text" @click="router.push('backside/tagsmanager')">
+          <el-button type="text" @click="router.push('/backside/tagsmanager')" class="nav-button"
+            :class="{ active: isActive('tagsmanager') }">
             标签管理
           </el-button>
         </div>
@@ -57,6 +59,11 @@ onMounted(() => {
     router.push('/login')
   }
 })
+
+// 判断当前路由是否激活
+const isActive = (routeName) => {
+  return router.currentRoute.value.path.includes(routeName)
+}
 
 // 文章相关数据
 const articles = ref([])
@@ -169,4 +176,11 @@ const handleLogout = async () => {
 
 <style lang="sass">
 @use '@/sass/backsidepage.sass'
+
+// 添加激活状态样式
+.nav-button
+  &.active
+    color: #409EFF
+    font-weight: bold
+    border-bottom: 2px solid #409EFF
 </style>

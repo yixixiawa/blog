@@ -13,6 +13,10 @@ spring:
       database: 0
       timeout: 10000
       password: 2936342359TAIxiu
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
 
 mybatis-plus:
   configuration:
@@ -38,3 +42,10 @@ springdoc:
     operations-sorter: alpha
   show-actuator: true
   default-produces-media-type: application/json
+
+# 文件存储配置
+file:
+  upload-dir: ./uploads
+  base-url: ${FILE_SERVER_URL:http://localhost:${server.port}${server.servlet.context-path}/files}
+  allowed-extensions: jpg,jpeg,png,gif,webp
+  static-access-path: /files/**

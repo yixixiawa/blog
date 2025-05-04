@@ -5,6 +5,8 @@ import com.example.demo.response.Enum.GeneralStatusCode;
 import com.example.demo.response.Result;
 import com.example.demo.Bean.Content;
 import com.example.demo.Service.ContentService;
+import com.example.demo.Service.ContentTagService;
+import com.example.demo.Service.TagService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -12,7 +14,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
-import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @CrossOrigin
 @RestController
@@ -23,6 +27,12 @@ public class BacksideController {
 
     @Autowired
     private ContentService contentService;
+    
+    @Autowired
+    private TagService tagService;
+    
+    @Autowired
+    private ContentTagService contentTagService;
 
     @SuppressWarnings("rawtypes")
     @PostMapping("/dataContent")
@@ -31,35 +41,62 @@ public class BacksideController {
         if(contentService == null){
             return Result.of(ContentStatusCode.ERROR_NOT_NULL);
         }
-        // 返回统一的成功格式，确保data字段包含文章列表
         return Result.of(ContentStatusCode.SUCCESS, contentService.list());
     }
 
     @SuppressWarnings("rawtypes")
     @PostMapping("/insertContent")
     @Operation(summary = "添加文章", description = "添加新文章")
-    public Result insertData(@RequestBody Content content) {
-        LocalDateTime now = LocalDateTime.now();
-        content.setCreateTime(String.valueOf(now));
-        content.setUpdateTime(String.valueOf(now));
-        // 从认证信息中获取当前用户ID
-        // 如果使用了Spring Security，可以通过SecurityContextHolder获取
-        content.setUserId(1); // 临时固定值，实际应该从认证信息中获取
-        boolean result = contentService.save(content);
-        return result ? Result.of(ContentStatusCode.SUCCESS) : Result.of(ContentStatusCode.ERROR_NOT_PERMISSION);
+    public Result insertData(@RequestBody Map<String, Object> requestBody) {
+        try {
+            Content content = extractContentFromRequest(requestBody);
+            List<Integer> tagIds = extractTagIdsFromRequest(requestBody);
+            
+            LocalDateTime now = LocalDateTime.now();
+            content.setCreateTime(String.valueOf(now));
+            content.setUpdateTime(String.valueOf(now));
+            content.setUserId(1);
+            
+            boolean result = contentService.save(content);
+            
+            if (result && tagIds != null && !tagIds.isEmpty()) {
+                contentTagService.addContentTags(content.getId(), tagIds);
+            }
+            
+            return result ? 
+                Result.of(ContentStatusCode.SUCCESS, content) : 
+                Result.of(ContentStatusCode.ERROR_NOT_PERMISSION);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Result.of(ContentStatusCode.ERROR);
+        }
     }
 
     @SuppressWarnings("rawtypes")
     @PutMapping("/updateContent")
     @Operation(summary = "更新文章", description = "更新现有文章")
-    public Result updateData(@RequestBody Content content) {
-        LocalDateTime now = LocalDateTime.now();
-        content.setUpdateTime(String.valueOf(now));
-        content.setUserId(1); // 临时固定值，实际应该从认证信息中获取
-        boolean result = contentService.updateById(content);
-        return result ? 
-            Result.success("更新成功", true) : 
-            Result.of(ContentStatusCode.ERROR, false);
+    public Result updateData(@RequestBody Map<String, Object> requestBody) {
+        try {
+            Content content = extractContentFromRequest(requestBody);
+            List<Integer> tagIds = extractTagIdsFromRequest(requestBody);
+            
+            LocalDateTime now = LocalDateTime.now();
+            content.setUpdateTime(String.valueOf(now));
+            content.setUserId(1);
+            
+            boolean result = contentService.updateById(content);
+            
+            if (result && tagIds != null) {
+                contentTagService.updateContentTags(content.getId(), tagIds);
+            }
+            
+            return result ? 
+                Result.success("更新成功", content) : 
+                Result.of(ContentStatusCode.ERROR, false);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Result.of(ContentStatusCode.ERROR);
+        }
     }
 
     @DeleteMapping("/deleteContent/{id}")
@@ -80,5 +117,85 @@ public class BacksideController {
             return Result.of(ContentStatusCode.ERROR_NOT_NULL);
         }
         return Result.of(GeneralStatusCode.SUCCESS, contentService.list());
+    }
+    
+    @GetMapping("/getContentTags/{contentId}")
+    @Operation(summary = "获取文章标签", description = "获取指定文章的标签")
+    public Result<Map<String, Object>> getContentTags(@PathVariable Long contentId) {
+        try {
+            Content content = contentService.getById(contentId);
+            if (content == null) {
+                return Result.of(ContentStatusCode.ERROR_NOT_NULL);
+            }
+            
+            List<Integer> tagIds = contentTagService.getTagIdsByContentId(contentId);
+            
+            List<Map<String, Object>> tags = tagService.listByIds(tagIds)
+                .stream()
+                .map(tag -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("id", tag.getTagId());
+                    map.put("name", tag.getTagName());
+                    map.put("alias", tag.getTagAlias());
+                    map.put("color", tag.getColor());
+                    return map;
+                })
+                .toList();
+            
+            Map<String, Object> result = new HashMap<>();
+            result.put("content", content);
+            result.put("tags", tags);
+            
+            return Result.of(ContentStatusCode.SUCCESS, result);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Result.of(ContentStatusCode.ERROR);
+        }
+    }
+    
+    private Content extractContentFromRequest(Map<String, Object> requestBody) {
+        Content content = new Content();
+        
+        if (requestBody.containsKey("id")) {
+            content.setId(Long.valueOf(requestBody.get("id").toString()));
+        }
+        
+        if (requestBody.containsKey("title")) {
+            content.setTitle((String) requestBody.get("title"));
+        }
+        
+        if (requestBody.containsKey("content")) {
+            content.setContent((String) requestBody.get("content"));
+        }
+        
+        if (requestBody.containsKey("briefIntroduction")) {
+            content.setBriefIntroduction((String) requestBody.get("briefIntroduction"));
+        }
+        
+        if (requestBody.containsKey("status")) {
+            content.setStatus((String) requestBody.get("status"));
+        }
+        
+        if (requestBody.containsKey("isTop")) {
+            content.setIsTop((Boolean) requestBody.get("isTop"));
+        }
+        
+        if (requestBody.containsKey("thumbnailUrl")) {
+            content.setThumbnailUrl((String) requestBody.get("thumbnailUrl"));
+        }
+        
+        if (requestBody.containsKey("coverImageUrl")) {
+            content.setCoverImageUrl((String) requestBody.get("coverImageUrl"));
+        }
+        
+        return content;
+    }
+    
+    @SuppressWarnings("unchecked")
+    private List<Integer> extractTagIdsFromRequest(Map<String, Object> requestBody) {
+        if (requestBody.containsKey("tagIds")) {
+            return (List<Integer>) requestBody.get("tagIds");
+        }
+        return null;
     }
 }
