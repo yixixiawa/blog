@@ -36,6 +36,7 @@ public class FrontsideController {
             @ApiResponse(responseCode = "200", description = "Successful operation"),
             @ApiResponse(responseCode = "500", description = "Internal server error")
     })
+
     @Tag(name = "获取数据", description = "获取数据")
     @PostMapping("/getdata")
     @SuppressWarnings("rawtypes")

@@ -43,23 +43,25 @@ public class jwtutils {
 
         // 添加自定义声明
         claims.forEach((key, value) -> {
-            if (value instanceof String) {
-                builder.withClaim(key, (String) value);
-            } else if (value instanceof Integer) {
-                builder.withClaim(key, (Integer) value);
-            } else if (value instanceof Long) {
-                builder.withClaim(key, (Long) value);
-            } else if (value instanceof Boolean) {
-                builder.withClaim(key, (Boolean) value);
-            } else if (value instanceof Double) {
-                builder.withClaim(key, (Double) value);
+            if (value != null) {  // Add null check
+                if (value instanceof String) {
+                    builder.withClaim(key, (String) value);
+                } else if (value instanceof Integer) {
+                    builder.withClaim(key, (Integer) value);
+                } else if (value instanceof Long) {
+                    builder.withClaim(key, (Long) value);
+                } else if (value instanceof Boolean) {
+                    builder.withClaim(key, (Boolean) value);
+                } else if (value instanceof Double) {
+                    builder.withClaim(key, (Double) value);
+                }
             }
         });
 
         String token = builder.sign(Algorithm.HMAC256(secret));
 
         // 如果包含用户名，将令牌存储在Redis中
-        if (claims.containsKey("username")) {
+        if (claims.containsKey("username") && claims.get("username") != null) {
             String username = claims.get("username").toString();
             redisTemplate.opsForValue().set("token:" + username, token, expiration, TimeUnit.SECONDS);
         }
@@ -121,7 +123,9 @@ public class jwtutils {
      * @param username 用户名
      */
     public void revokeToken(String username) {
-        redisTemplate.delete("token:" + username);
+        if (username != null) {
+            redisTemplate.delete("token:" + username);
+        }
     }
 
     /**
