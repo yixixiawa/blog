@@ -13,10 +13,11 @@
       stripe
       highlight-current-row
     >
+      <el-table-column prop="tagId" label="ID" width="80"></el-table-column>
       <el-table-column prop="tagName" label="标签名称" width="180"></el-table-column>
       <el-table-column prop="tagAlias" label="别名" width="180"></el-table-column>
       <el-table-column prop="description" label="描述"></el-table-column>
-      <el-table-column label="颜色" width="100">
+      <el-table-column label="颜色" width="120">
         <template #default="scope">
           <div class="color-preview" :style="{ backgroundColor: scope.row.color || '#409EFF' }"></div>
           <span>{{ scope.row.color || '#409EFF' }}</span>
@@ -86,6 +87,7 @@
         </el-form-item>
         <el-form-item label="颜色" prop="color">
           <el-color-picker v-model="tagForm.color" show-alpha />
+          <span class="color-text">{{ tagForm.color }}</span>
         </el-form-item>
         <el-form-item label="状态" prop="isActive">
           <el-switch
@@ -96,6 +98,9 @@
         </el-form-item>
         <el-form-item label="显示顺序" prop="displayOrder">
           <el-input-number v-model="tagForm.displayOrder" :min="0" :max="999" />
+        </el-form-item>
+        <el-form-item label="图标" prop="icon">
+          <el-input v-model="tagForm.icon" placeholder="请输入图标名称或代码" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -113,7 +118,7 @@
 <script setup lang="ts">
 import { ref, onMounted, reactive } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import axios from 'axios'
+import TagService from '@/script/Tag'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
@@ -139,7 +144,8 @@ const tagForm = reactive({
   description: '',
   color: '#409EFF',
   isActive: true,
-  displayOrder: 0
+  displayOrder: 0,
+  icon: ''
 })
 
 // 表单验证规则
@@ -164,9 +170,6 @@ const checkAuth = () => {
     router.push('/login')
     return false
   }
-  
-  // 确保设置了全局Authorization头
-  axios.defaults.headers.common['Authorization'] = `Bearer ${token}`
   return true
 }
 
@@ -176,16 +179,12 @@ const fetchTags = async () => {
   
   loading.value = true
   try {
-    const response = await axios.get('/api/tag')
-    if (response.data && response.data.code === 200) {
-      tags.value = response.data.data || []
-      total.value = tags.value.length
-    } else {
-      ElMessage.error(response.data?.message || '获取标签列表失败')
-    }
+    const tagList = await TagService.getAllTags()
+    tags.value = tagList
+    total.value = tagList.length
   } catch (error) {
     console.error('获取标签列表失败:', error)
-    ElMessage.error('获取标签列表失败，请检查网络连接')
+    ElMessage.error('获取标签列表失败')
   } finally {
     loading.value = false
   }
@@ -201,7 +200,8 @@ const openAddTagDialog = () => {
     description: '',
     color: '#409EFF',
     isActive: true,
-    displayOrder: 0
+    displayOrder: 0,
+    icon: ''
   })
   dialogVisible.value = true
 }
@@ -216,7 +216,8 @@ const handleEdit = (row) => {
     description: row.description,
     color: row.color || '#409EFF',
     isActive: row.isActive !== false,
-    displayOrder: row.displayOrder || 0
+    displayOrder: row.displayOrder || 0,
+    icon: row.icon || ''
   })
   dialogVisible.value = true
 }
@@ -236,17 +237,13 @@ const handleDelete = async (row) => {
       }
     )
     
-    const response = await axios.delete(`/api/tag/${row.tagId}`)
-    if (response.data && response.data.code === 200) {
-      ElMessage.success('删除标签成功')
-      fetchTags()
-    } else {
-      ElMessage.error(response.data?.message || '删除标签失败')
-    }
+    await TagService.deleteTag(row.tagId)
+    ElMessage.success('删除标签成功')
+    fetchTags()
   } catch (error) {
     if (error !== 'cancel') {
       console.error('删除标签失败:', error)
-      ElMessage.error('删除标签失败')
+      ElMessage.error(typeof error === 'string' ? error : '删除标签失败')
     }
   }
 }
@@ -261,33 +258,25 @@ const submitForm = async () => {
 
     submitting.value = true
     try {
-      const url = isEdit.value
-        ? `/api/tag/${tagForm.tagId}`
-        : '/api/tag'
-      const method = isEdit.value ? 'put' : 'post'
-
-      const response = await axios[method](url, tagForm)
-      
-      if (response.data && response.data.code === 200) {
-        ElMessage.success(isEdit.value ? '更新标签成功' : '创建标签成功')
-        dialogVisible.value = false
-        fetchTags()
+      if (isEdit.value) {
+        await TagService.updateTag(tagForm.tagId, tagForm)
+        ElMessage.success('更新标签成功')
       } else {
-        ElMessage.error(response.data?.message || (isEdit.value ? '更新标签失败' : '创建标签失败'))
+        await TagService.createTag(tagForm)
+        ElMessage.success('创建标签成功')
       }
+      dialogVisible.value = false
+      fetchTags()
     } catch (error) {
       console.error('保存标签失败:', error)
-      if (error.response && error.response.data) {
-        ElMessage.error(error.response.data.message || '操作失败')
-      } else {
-        ElMessage.error(isEdit.value ? '更新标签失败' : '创建标签失败')
-      }
+      ElMessage.error(typeof error === 'string' ? error : (isEdit.value ? '更新标签失败' : '创建标签失败'))
     } finally {
       submitting.value = false
     }
   })
 }
 
+// 分页处理
 const handlePageChange = (page) => {
   currentPage.value = page
 }
@@ -309,6 +298,10 @@ onMounted(() => {
   margin-right: 8px
   vertical-align: middle
 
+.color-text
+  margin-left: 10px
+  vertical-align: middle
+  
 .pagination-container
   margin-top: 20px
   display: flex
