@@ -4,11 +4,17 @@ import com.example.demo.Bean.TagName;
 import com.example.demo.Service.TagService;
 import com.example.demo.Service.ContentTagService;
 import com.example.demo.response.Enum.TagStatusCode;
+import com.example.demo.response.Enum.GeneralStatusCode;
 import com.example.demo.response.Result;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -20,7 +26,9 @@ import java.util.Map;
 @RestController
 @RequestMapping("/tag")
 @Tag(name = "标签管理", description = "标签相关接口")
+@SecurityRequirement(name = "bearerAuth")
 public class TagController {
+    private static final Logger logger = LoggerFactory.getLogger(TagController.class);
 
     @Autowired
     private TagService tagService;
@@ -33,11 +41,19 @@ public class TagController {
     @GetMapping
     @Operation(summary = "获取所有标签", description = "获取所有可用标签")
     public Result<List<TagName>> getAllTags() {
-        List<TagName> tags = tagService.list();
-        if (tags == null || tags.isEmpty()) {
-            return Result.of(TagStatusCode.GET_TAG_NAME_FAIL);
+        try {
+            List<TagName> tags = tagService.list();
+            if (tags == null || tags.isEmpty()) {
+                return Result.of(TagStatusCode.GET_TAG_NAME_FAIL);
+            }
+            return Result.of(TagStatusCode.GET_TAG_NAME_SUCCESS, tags);
+        } catch (AccessDeniedException e) {
+            logger.error("访问被拒绝: {}", e.getMessage());
+            return Result.of(GeneralStatusCode.UNAUTHORIZED);
+        } catch (Exception e) {
+            logger.error("获取标签时发生错误: {}", e.getMessage());
+            return Result.of(GeneralStatusCode.SYSTEM_ERROR);
         }
-        return Result.of(TagStatusCode.GET_TAG_NAME_SUCCESS, tags);
     }
     
     @GetMapping("/{id}")
@@ -51,7 +67,6 @@ public class TagController {
     }
     
     @PostMapping
-    @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "创建标签", description = "创建新标签")
     public Result<TagName> createTag(@RequestBody TagName tag) {
         // 检查标签名是否已存在
@@ -76,7 +91,6 @@ public class TagController {
     }
     
     @PutMapping("/{id}")
-    @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "更新标签", description = "更新标签信息")
     public Result<TagName> updateTag(@PathVariable Integer id, @RequestBody TagName tag) {
         TagName existingTag = tagService.getById(id);
@@ -101,7 +115,6 @@ public class TagController {
     }
     
     @DeleteMapping("/{id}")
-    @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "删除标签", description = "删除指定ID的标签")
     public Result<Boolean> deleteTag(@PathVariable Integer id) {
         // 删除标签（级联关系由数据库约束处理）
@@ -124,7 +137,6 @@ public class TagController {
     }
     
     @PostMapping("/article/{contentId}")
-    @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "更新文章标签", description = "更新指定文章的标签关联")
     public Result<Boolean> updateArticleTags(
             @PathVariable Long contentId, 

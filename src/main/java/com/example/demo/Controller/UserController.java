@@ -1,6 +1,5 @@
 package com.example.demo.Controller;
 
-import com.auth0.jwt.interfaces.DecodedJWT;
 import com.example.demo.response.Result;
 import com.example.demo.Bean.User;
 import com.example.demo.response.Enum.GeneralStatusCode;

@@ -1,89 +1,77 @@
 package com.example.demo.Security.JWT;
 
-import com.auth0.jwt.interfaces.DecodedJWT;
 import com.example.demo.Security.Utils.RedisUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
-import org.springframework.stereotype.Component;
-import org.springframework.web.filter.OncePerRequestFilter;
-
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.MalformedJwtException;
+import io.jsonwebtoken.SignatureException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+import org.springframework.web.filter.OncePerRequestFilter;
+
 import java.io.IOException;
+import java.util.Collections;
 
 @Component
 public class JWTAuthenticationFilter extends OncePerRequestFilter {
+
+    private static final Logger logger = LoggerFactory.getLogger(JWTAuthenticationFilter.class);
 
     @Autowired
     private jwtutils jwtUtils;
 
     @Autowired
-    private UserDetailsService userDetailsService;
-
-    @Autowired
     private RedisUtils redisUtils;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, 
-                                   HttpServletResponse response, 
-                                   FilterChain filterChain) 
-                                   throws ServletException, IOException {
-        
-        // 获取Authorization请求头
-        final String authHeader = request.getHeader("Authorization");
-        
-        // 如果没有Authorization头或格式不正确，放行给下一个过滤器处理
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            filterChain.doFilter(request, response);
-            return;
-        }
-        
-        // 提取JWT Token
-        final String jwt = authHeader.substring(7);
-        
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
         try {
-            // 验证Token
-            DecodedJWT decodedJWT = jwtUtils.verify(jwt);
-            String username = decodedJWT.getClaim("username").asString();
+            String token = extractTokenFromRequest(request);
             
-            // 检查Redis中是否有该Token
-            String redisToken = (String) redisUtils.get("token:" + username);
-            if (redisToken == null || !redisToken.equals(jwt)) {
-                // Token不在Redis中或不匹配，认为已登出或无效
-                filterChain.doFilter(request, response);
-                return;
+            if (token != null && jwtUtils.validateToken(token)) {
+                String username = jwtUtils.getUsernameFromToken(token);
+                
+                // 检查Redis中是否有该token（如果使用了Redis存储）
+                String redisToken = (String) redisUtils.get("token:" + username);
+                
+                if (redisToken != null && redisToken.equals(token)) {
+                    // 创建认证对象，假设所有用户都有USER角色
+                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                            username, null, Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER")));
+                    
+                    // 设置到Spring Security上下文
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                    logger.info("用户 '{}' 已认证", username);
+                } else {
+                    logger.warn("Redis中未找到有效的token，可能已过期或注销");
+                }
             }
-            
-            // 如果用户未认证
-            if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                // 加载用户详情
-                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-                
-                // 创建认证Token
-                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                    userDetails,
-                    null,
-                    userDetails.getAuthorities()
-                );
-                
-                // 设置认证详情
-                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                
-                // 更新SecurityContextHolder
-                SecurityContextHolder.getContext().setAuthentication(authToken);
-            }
+        } catch (ExpiredJwtException e) {
+            logger.error("JWT token已过期: {}", e.getMessage());
+        } catch (MalformedJwtException | SignatureException e) {
+            logger.error("无效的JWT签名: {}", e.getMessage());
         } catch (Exception e) {
-            // Token验证失败，继续过滤链，由后续过滤器处理
-            logger.error("JWT验证失败", e);
+            logger.error("无法设置用户认证: {}", e.getMessage());
         }
-        
-        // 继续过滤链
+
         filterChain.doFilter(request, response);
+    }
+
+    private String extractTokenFromRequest(HttpServletRequest request) {
+        String bearerToken = request.getHeader("Authorization");
+        if (StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")) {
+            return bearerToken.substring(7);
+        }
+        return null;
     }
 }

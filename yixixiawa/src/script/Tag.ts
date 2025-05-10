@@ -20,7 +20,7 @@ interface ArticleTagRequest {
 const TagService = {
   // 获取所有标签
   getAllTags() {
-    return apiClient.get('/api/tag').then(response => {
+    return apiClient.get('/tag').then(response => {
       console.log("Raw tag response:", response);
       if (response.data && response.data.code === 200) {
         return response.data.data || [];
@@ -32,7 +32,7 @@ const TagService = {
   
   // 获取指定ID的标签
   getTagById(id: number) {
-    return apiClient.get(`/api/tag/${id}`).then(response => {
+    return apiClient.get(`/tag/${id}`).then(response => {
       console.log("Tag detail response:", response);
       if (response.data && response.data.code === 200) {
         return response.data.data;
@@ -44,7 +44,7 @@ const TagService = {
   
   // 创建新标签
   createTag(tag: Partial<TagName>) {
-    return apiClient.post('/api/tag', tag).then(response => {
+    return apiClient.post('/tag', tag).then(response => {
       if (response.data && response.data.code === 200) {
         return response.data.data;
       } else {
@@ -55,7 +55,7 @@ const TagService = {
   
   // 更新标签
   updateTag(id: number, tag: Partial<TagName>) {
-    return apiClient.put(`/api/tag/${id}`, tag).then(response => {
+    return apiClient.put(`/tag/${id}`, tag).then(response => {
       if (response.data && response.data.code === 200) {
         return response.data.data;
       } else {
@@ -66,7 +66,7 @@ const TagService = {
   
   // 删除标签
   deleteTag(id: number) {
-    return apiClient.delete(`/api/tag/${id}`).then(response => {
+    return apiClient.delete(`/tag/${id}`).then(response => {
       if (response.data && response.data.code === 200) {
         return true;
       } else {
@@ -77,7 +77,7 @@ const TagService = {
   
   // 获取文章的标签
   getArticleTags(contentId: number) {
-    return apiClient.get(`/api/tag/article/${contentId}`).then(response => {
+    return apiClient.get(`/tag/article/${contentId}`).then(response => {
       if (response.data && response.data.code === 200) {
         return response.data.data || [];
       } else {
@@ -89,7 +89,7 @@ const TagService = {
   // 更新文章的标签
   updateArticleTags(contentId: number, tagIds: number[]) {
     const request: ArticleTagRequest = { tagIds };
-    return apiClient.post(`/api/tag/article/${contentId}`, request).then(response => {
+    return apiClient.post(`/tag/article/${contentId}`, request).then(response => {
       if (response.data && response.data.code === 200) {
         return true;
       } else {

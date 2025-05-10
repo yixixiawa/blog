@@ -20,42 +20,21 @@
       </el-table>
     </el-main>
 
-    <el-dialog 
-      v-model="dialogVisible" 
-      :title="dialogTitle"
-      width="80%"
-      destroy-on-close
-    >
+    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="80%" destroy-on-close>
       <el-form :model="form" :rules="rules" ref="formRef" label-width="100px" class="article-form">
         <el-form-item label="标题" prop="title">
           <el-input v-model="form.title" placeholder="请输入文章标题"></el-input>
         </el-form-item>
-        
+
         <el-form-item label="简介" prop="briefIntroduction">
-          <el-input 
-            type="textarea" 
-            v-model="form.briefIntroduction" 
-            rows="8"
-            placeholder="请输入文章简介，会显示在文章列表中"
-            maxlength="200"
-            show-word-limit
-          ></el-input>
+          <el-input type="textarea" v-model="form.briefIntroduction" rows="8" placeholder="请输入文章简介，会显示在文章列表中"
+            maxlength="200" show-word-limit></el-input>
         </el-form-item>
 
         <el-form-item label="标签">
-          <el-select
-            v-model="form.tagIds"
-            multiple
-            placeholder="请选择标签"
-            style="width: 100%"
-            :popper-class="theme === 'dark' ? 'tag-select-dropdown-dark' : ''"
-          >
-            <el-option
-              v-for="tag in availableTags"
-              :key="tag.tagId"
-              :label="tag.tagName"
-              :value="tag.tagId"
-            >
+          <el-select v-model="form.tagIds" multiple placeholder="请选择标签" style="width: 100%"
+            :popper-class="theme === 'dark' ? 'tag-select-dropdown-dark' : ''">
+            <el-option v-for="tag in availableTags" :key="tag.tagId" :label="tag.tagName" :value="tag.tagId">
               <div class="tag-option">
                 <span :style="{ color: tag.color || '#409EFF' }">{{ tag.tagName }}</span>
                 <span class="tag-alias" v-if="tag.tagAlias">({{ tag.tagAlias }})</span>
@@ -63,54 +42,43 @@
             </el-option>
           </el-select>
           <div class="tag-note">
-            <el-icon><InfoFilled /></el-icon>
+            <el-icon>
+              <InfoFilled />
+            </el-icon>
             <span>可以选择多个标签，或者为文章创建新标签</span>
-            <el-button 
-              type="text" 
-              size="small" 
-              @click="openTagManager" 
-              style="margin-left: 10px;"
-            >
+            <el-button type="text" size="small" @click="openTagManager" style="margin-left: 10px;">
               管理标签
             </el-button>
           </div>
         </el-form-item>
-        
+
         <el-form-item label="内容" prop="content" class="content-item">
           <el-tabs type="border-card" class="editor-tabs">
             <el-tab-pane label="编辑">
               <div class="editor-toolbar">
-                <el-upload
-                  action="/api/upload"
-                  :show-file-list="false"
-                  :before-upload="beforeImageUpload"
-                  :on-success="handleImageSuccess"
-                  :on-error="handleImageError"
-                  accept="image/*"
-                >
+                <el-upload action="/api/upload" :show-file-list="false" :before-upload="beforeImageUpload"
+                  :on-success="handleImageSuccess" :on-error="handleImageError" accept="image/*">
                   <el-button size="small" type="primary" :loading="imageUploading">
-                    <el-icon><Picture /></el-icon> 插入图片
+                    <el-icon>
+                      <Picture />
+                    </el-icon> 插入图片
                   </el-button>
                 </el-upload>
                 <el-tooltip content="支持Markdown格式" placement="top">
-                  <el-icon><InfoFilled /></el-icon>
+                  <el-icon>
+                    <InfoFilled />
+                  </el-icon>
                 </el-tooltip>
               </div>
-              <el-input 
-                type="textarea" 
-                v-model="form.content" 
-                :rows="15"
-                placeholder="请输入文章内容，支持Markdown格式"
-                resize="none"
-                class="content-editor"
-              ></el-input>
+              <el-input type="textarea" v-model="form.content" :rows="15" placeholder="请输入文章内容，支持Markdown格式"
+                resize="none" class="content-editor"></el-input>
             </el-tab-pane>
             <el-tab-pane label="预览">
               <div class="markdown-preview" v-html="previewContent"></div>
             </el-tab-pane>
           </el-tabs>
         </el-form-item>
-        
+
         <el-form-item class="form-actions">
           <el-button @click="dialogVisible = false">取消</el-button>
           <el-button type="primary" @click="handleSubmit" :loading="submitting">保存</el-button>
@@ -119,12 +87,7 @@
     </el-dialog>
 
     <!-- 标签管理对话框 -->
-    <el-dialog
-      v-model="tagDialogVisible"
-      title="标签管理"
-      width="50%"
-      append-to-body
-    >
+    <el-dialog v-model="tagDialogVisible" title="标签管理" width="50%" append-to-body>
       <div class="tag-manager">
         <div class="tag-list">
           <el-table :data="availableTags" stripe>
@@ -148,14 +111,9 @@
         </div>
       </div>
     </el-dialog>
-    
+
     <!-- 标签编辑对话框 -->
-    <el-dialog
-      v-model="tagFormVisible"
-      :title="tagForm.id ? '编辑标签' : '新增标签'"
-      width="40%"
-      append-to-body
-    >
+    <el-dialog v-model="tagFormVisible" :title="tagForm.id ? '编辑标签' : '新增标签'" width="40%" append-to-body>
       <el-form :model="tagForm" ref="tagFormRef" label-width="80px">
         <el-form-item label="标签名" prop="tagName" :rules="[{ required: true, message: '请输入标签名', trigger: 'blur' }]">
           <el-input v-model="tagForm.tagName" placeholder="请输入标签名"></el-input>
@@ -232,7 +190,7 @@ const checkAuth = () => {
     router.push('/login')
     return false
   }
-  
+
   // 确保设置了全局Authorization头
   axios.defaults.headers.common['Authorization'] = `Bearer ${token}`
   return true
@@ -241,10 +199,10 @@ const checkAuth = () => {
 const fetchArticles = async () => {
   try {
     if (!checkAuth()) return
-    
+
     const response = await content.getArticles()
     console.log('API response:', response)
-    
+
     // 统一处理不同的响应格式
     if (response && response.data) {
       // 情况1: 标准格式 { code: 200, message: '操作成功', data: [...文章列表...] }
@@ -262,7 +220,7 @@ const fetchArticles = async () => {
       // 情况4: 其他格式
       else {
         console.warn('Unexpected data format:', response.data);
-        
+
         // 尝试在返回的对象中找文章数据
         const possibleArticles = findArticlesInResponse(response.data);
         if (possibleArticles.length > 0) {
@@ -278,7 +236,7 @@ const fetchArticles = async () => {
     }
   } catch (error: any) {
     console.error('获取文章列表失败', error)
-    
+
     if (error.response && error.response.status === 403) {
       ElMessage.error('权限不足，请重新登录')
       localStorage.removeItem('auth_token')
@@ -294,10 +252,10 @@ const fetchArticles = async () => {
 const findArticlesInResponse = (data: any): any[] => {
   // 检查每个属性，找到数组类型的属性 
   if (!data) return [];
-  
+
   // 直接返回数组情况
   if (Array.isArray(data)) return data;
-  
+
   // 如果是对象，遍历其属性寻找数组
   for (const key in data) {
     if (Array.isArray(data[key])) {
@@ -309,7 +267,7 @@ const findArticlesInResponse = (data: any): any[] => {
       }
     }
   }
-  
+
   return [];
 }
 
@@ -330,7 +288,7 @@ const tagFormRef = ref()
 const fetchTags = async () => {
   try {
     if (!checkAuth()) return
-    
+
     const response = await axios.get('/api/tag')
     if (response.data && response.data.code === 200 && response.data.data) {
       availableTags.value = response.data.data
@@ -381,7 +339,7 @@ const deleteTag = async (tag) => {
       cancelButtonText: '取消',
       type: 'warning'
     })
-    
+
     const response = await axios.delete(`/api/tag/${tag.tagId}`)
     if (response.data && response.data.code === 200) {
       ElMessage.success('删除标签成功')
@@ -401,14 +359,14 @@ const deleteTag = async (tag) => {
 const saveTag = async () => {
   try {
     if (!tagFormRef.value) return
-    
+
     await tagFormRef.value.validate(async (valid) => {
       if (!valid) return
-      
+
       const isUpdate = tagForm.value.id !== null
       const url = isUpdate ? `/api/tag/${tagForm.value.id}` : '/api/tag'
       const method = isUpdate ? 'put' : 'post'
-      
+
       const requestData = {
         tagName: tagForm.value.tagName,
         tagAlias: tagForm.value.tagAlias,
@@ -416,13 +374,13 @@ const saveTag = async () => {
         color: tagForm.value.color,
         isActive: true
       }
-      
+
       if (isUpdate) {
         requestData.tagId = tagForm.value.id
       }
-      
+
       const response = await axios[method](url, requestData)
-      
+
       if (response.data && response.data.code === 200) {
         ElMessage.success(isUpdate ? '更新标签成功' : '创建标签成功')
         tagFormVisible.value = false
@@ -440,7 +398,7 @@ const saveTag = async () => {
 // 获取文章标签
 const fetchArticleTags = async (articleId) => {
   if (!articleId) return
-  
+
   try {
     const response = await axios.get(`/api/tag/article/${articleId}`)
     if (response.data && response.data.code === 200) {
@@ -455,14 +413,14 @@ const fetchArticleTags = async (articleId) => {
 // 修改文章编辑方法
 const editArticle = async (row) => {
   dialogTitle.value = '编辑文章'
-  form.value = { 
+  form.value = {
     ...row,
     tagIds: [] // 初始化标签ID数组
   }
-  
+
   // 获取文章标签
   await fetchArticleTags(row.id)
-  
+
   dialogVisible.value = true
 }
 
@@ -490,27 +448,27 @@ const handleSubmit = async () => {
     if (valid) {
       try {
         submitting.value = true
-        
+
         // 构建提交数据，包含标签
         const submitData = {
           ...form.value,
           tagIds: form.value.tagIds || [], // 确保有标签ID数组
           createTime: form.value.id ? undefined : new Date().toISOString()
         }
-        
+
         console.log('Submitting form data:', submitData)
-        
+
         let response
         if (form.value.id) {
           response = await content.updateArticle(form.value.id, submitData)
         } else {
           response = await content.addArticle(submitData)
         }
-        
+
         console.log('API response:', response)
-        
+
         if (response && response.data) {
-          if (response.data.code === 200) {
+          if (response.code === 200) {
             ElMessage.success(form.value.id ? '更新成功' : '新增成功')
             dialogVisible.value = false
             await fetchArticles()
@@ -522,7 +480,7 @@ const handleSubmit = async () => {
         }
       } catch (error: any) {
         console.error('提交失败', error)
-        
+
         if (error.response && error.response.status === 403) {
           ElMessage.error('权限不足，请重新登录')
           router.push('/login')
@@ -534,6 +492,40 @@ const handleSubmit = async () => {
       }
     }
   })
+}
+
+// 删除文章
+const handleDelete = async (row) => {
+  try {
+    // 删除前确认对话框
+    await ElMessageBox.confirm(
+      `确定要删除文章 "${row.title}" 吗？此操作不可恢复！`,
+      '警告',
+      {
+        confirmButtonText: '确定删除',
+        cancelButtonText: '取消',
+        type: 'warning',
+        distinguishCancelAndClose: true
+      }
+    )
+
+    // 用户确认后执行删除
+    const response = await content.deleteArticle(row.id)
+
+    if (response && response.code === 200) {
+      ElMessage.success('文章删除成功')
+      // 刷新文章列表
+      await fetchArticles()
+    } else {
+      ElMessage.error(response?.message || '删除失败，请稍后重试')
+    }
+  } catch (error) {
+    // 用户取消不显示错误
+    if (error !== 'cancel' && error !== 'close') {
+      console.error('删除文章失败:', error)
+      ElMessage.error('删除文章失败，请检查网络连接')
+    }
+  }
 }
 
 // 图片上传相关逻辑
@@ -553,7 +545,7 @@ const beforeImageUpload = (file: File) => {
     ElMessage.error('图片大小不能超过 2MB!')
     return false
   }
-  
+
   imageUploading.value = true
   return true
 }
@@ -561,18 +553,18 @@ const beforeImageUpload = (file: File) => {
 // 图片上传成功的处理
 const handleImageSuccess = (response: any, file: File) => {
   imageUploading.value = false
-  
+
   if (response.code === 200 && response.data) {
     // 插入图片Markdown语法到编辑器光标位置或末尾
     const imageUrl = response.data.url
     const imageMarkdown = `![图片描述](${imageUrl})\n`
-    
+
     if (form.value.content) {
       form.value.content += imageMarkdown
     } else {
       form.value.content = imageMarkdown
     }
-    
+
     ElMessage.success('图片上传成功')
   } else {
     ElMessage.error(response.message || '图片上传失败')

@@ -27,6 +27,7 @@
   .el-table
     background: rgba(255, 255, 255, 0.8)
     border-radius: 6px
+    margin-bottom: 20px
     
     .el-table__header-wrapper th
       background: rgba(64, 158, 255, 0.1)
@@ -39,6 +40,56 @@
   .el-pagination
     margin-top: 20px
     justify-content: center
+
+  // 标签表单样式
+  .el-dialog
+    border-radius: 8px
+    overflow: hidden
+    
+    .el-dialog__header
+      background: #f5f7fa
+      padding: 15px 20px
+      margin: 0
+      
+    .el-dialog__body
+      padding: 20px
+      
+    .el-form-item
+      margin-bottom: 18px
+      
+      &.is-error .el-input__wrapper
+        box-shadow: 0 0 0 1px #f56c6c inset
+        
+    .el-input, .el-textarea
+      width: 100%
+      
+    .el-color-picker
+      vertical-align: middle
+      
+    .color-text
+      margin-left: 10px
+      display: inline-block
+      vertical-align: middle
+      
+    .el-switch
+      margin-top: 8px
+      
+    .el-input-number
+      width: 120px
+      
+  .pagination-container
+    margin-top: 20px
+    display: flex
+    justify-content: center
+    
+  .color-preview
+    display: inline-block
+    width: 20px
+    height: 20px
+    border-radius: 4px
+    margin-right: 8px
+    vertical-align: middle
+    border: 1px solid rgba(0, 0, 0, 0.1)
 
 // Dark theme adjustments
 .dark .tag-management-container
@@ -63,3 +114,38 @@
         
     .el-table__cell
       border-bottom-color: rgba(235, 238, 245, 0.1)
+
+  // 深色主题下对话框样式调整
+  .el-dialog
+    background: #252525
+    
+    .el-dialog__header
+      background: #1e1e1e
+      border-bottom: 1px solid #333
+      
+      .el-dialog__title
+        color: #e0e0e0
+        
+    .el-dialog__body
+      color: #e0e0e0
+      
+    .el-form-item__label
+      color: #c0c4cc
+      
+    .el-input__wrapper, .el-textarea__inner
+      background-color: #333
+      color: #e0e0e0
+      border-color: #555
+      
+    .el-input-number__increase, .el-input-number__decrease
+      background-color: #444
+      color: #c0c4cc
+      border-color: #555
+      
+    .el-button--default
+      background-color: #2a2a2a
+      border-color: #444
+      color: #c0c4cc
+      
+    .color-preview
+      border-color: rgba(255, 255, 255, 0.1)
