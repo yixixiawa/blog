@@ -51,7 +51,6 @@
             </el-button>
           </div>
         </el-form-item>
-
         <el-form-item label="内容" prop="content" class="content-item">
           <el-tabs type="border-card" class="editor-tabs">
             <el-tab-pane label="编辑">
@@ -71,14 +70,13 @@
                 </el-tooltip>
               </div>
               <el-input type="textarea" v-model="form.content" :rows="15" placeholder="请输入文章内容，支持Markdown格式"
-                resize="none" class="content-editor"></el-input>
+                resize="none" class="content-editor" @keydown.tab.prevent="handleTabKey"></el-input>
             </el-tab-pane>
             <el-tab-pane label="预览">
-              <div class="markdown-preview" v-html="previewContent"></div>
+              <div class="markdown-preview" v-html="safePreviewContent"></div>
             </el-tab-pane>
           </el-tabs>
         </el-form-item>
-
         <el-form-item class="form-actions">
           <el-button @click="dialogVisible = false">取消</el-button>
           <el-button type="primary" @click="handleSubmit" :loading="submitting">保存</el-button>
@@ -137,7 +135,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import content from '@/script/content'
 import { processContent } from '@/script/markdown'
@@ -177,10 +175,42 @@ const rules = {
 
 const submitting = ref(false)
 
-// 预览功能
+// 改进预览功能
+const safePreviewContent = computed(() => {
+  try {
+    // 使用processContent转换markdown并进行安全处理
+    return form.value.content ? processContent(form.value.content) : ''
+  } catch (error) {
+    console.error('Markdown processing error:', error)
+    return `<div class="error-message">Markdown渲染错误，请检查语法</div>`
+  }
+})
+
+// 仍然保留原来的预览计算属性以保持兼容性
 const previewContent = computed(() => {
   return form.value.content ? processContent(form.value.content) : ''
 })
+
+// 处理Tab键，插入制表符而不是切换焦点
+const handleTabKey = (e) => {
+  e.preventDefault() // 阻止默认行为（焦点切换）
+
+  const textarea = e.target
+  const start = textarea.selectionStart
+  const end = textarea.selectionEnd
+
+  // 插入制表符（4个空格）
+  const newText = form.value.content.substring(0, start) +
+    '    ' +
+    form.value.content.substring(end)
+
+  form.value.content = newText
+
+  // 设置新的光标位置
+  nextTick(() => {
+    textarea.selectionStart = textarea.selectionEnd = start + 4
+  })
+}
 
 // 检查认证状态
 const checkAuth = () => {
@@ -635,4 +665,79 @@ onMounted(() => {
       
     &:hover
       background-color: #363738
+
+.markdown-preview
+  padding: 15px
+  overflow-y: auto
+  min-height: 300px
+  max-height: 500px
+  line-height: 1.6
+  
+  h1, h2, h3, h4, h5, h6
+    margin-top: 1em
+    margin-bottom: 0.5em
+  
+  p
+    margin-bottom: 1em
+  
+  code
+    background-color: #f6f8fa
+    border-radius: 3px
+    padding: 0.2em 0.4em
+    font-family: monospace
+  
+  pre
+    background-color: #f6f8fa
+    border-radius: 3px
+    padding: 16px
+    overflow-x: auto
+    
+    code
+      background-color: transparent
+      padding: 0
+  
+  blockquote
+    padding-left: 16px
+    border-left: 4px solid #dfe2e5
+    color: #6a737d
+    
+  img
+    max-width: 100%
+    height: auto
+  
+  table
+    border-collapse: collapse
+    width: 100%
+    margin-bottom: 16px
+    
+    th, td
+      border: 1px solid #dfe2e5
+      padding: 8px
+      
+    th
+      background-color: #f6f8fa
+      font-weight: 600
+
+  .error-message
+    color: #f56c6c
+    padding: 8px
+    border: 1px solid #f56c6c
+    border-radius: 4px
+    background-color: #fef0f0
+
+// 深色模式下的预览样式
+html.dark .markdown-preview
+  code, pre
+    background-color: #2d2d2d
+    
+  blockquote
+    border-left-color: #4a4a4a
+    color: #b3b3b3
+    
+  table
+    th, td
+      border-color: #4a4a4a
+      
+    th
+      background-color: #2d2d2d
 </style>
