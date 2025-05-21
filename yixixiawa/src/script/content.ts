@@ -44,13 +44,24 @@ const normalizeResponse = (response: any) => {
   }
   // 如果没有data属性，可能是直接返回了数据
   return {
-    code: 200, 
+    code: 200,
     message: '操作成功',
     data: response
   };
 };
 
 const ContentService = {
+  // 获取文章列表(无需token)
+  getArticlesWithoutToken() {
+    return apiClient.post('/getdata')
+      .then(res => {
+        return normalizeResponse(res);
+      })
+      .catch(err => {
+        console.error("获取文章列表错误:", err);
+        throw err;
+      });
+  },
   // 获取文章列表
   getArticles() {
     setupAuthHeader();

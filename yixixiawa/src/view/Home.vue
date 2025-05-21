@@ -1,6 +1,6 @@
 <template>
     <div :class="theme">
-        <app-header :title="'Welcome'" v-model:theme="theme" /> 
+        <app-header :title="'Welcome'" v-model:theme="theme" />
         <el-container class="home-container">
             <el-main class="content-container">
                 <el-row :gutter="20">
@@ -44,9 +44,9 @@ const theme = ref('light');
 async function getContentdata() {
     loading.value = true;
     error.value = '';
-    const res = await ContentItem.getArticles();
+    const res = await ContentItem.getArticlesWithoutToken();
     content.value = res.data;
-    if(content.value != null){
+    if (content.value != null) {
         loading.value = false;
     }
 }

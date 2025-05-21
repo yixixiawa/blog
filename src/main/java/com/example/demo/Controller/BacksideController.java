@@ -122,9 +122,7 @@ public class BacksideController {
             if (content == null) {
                 return Result.of(ContentStatusCode.ERROR_NOT_NULL);
             }
-
             List<Integer> tagIds = contentTagService.getTagIdsByContentId(contentId);
-
             List<Map<String, Object>> tags = tagService.listByIds(tagIds)
                     .stream()
                     .map(tag -> {
@@ -182,6 +180,7 @@ public class BacksideController {
 
         if (requestBody.containsKey("coverImageUrl") && requestBody.get("coverImageUrl") != null) {
             content.setCoverImageUrl((String) requestBody.get("coverImageUrl"));
+            System.out.println();
         }
 
         return content;

@@ -28,11 +28,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ContentItem from '@/script/content'
 import { Loading } from '@element-plus/icons-vue'
 import AppHeader from '@/components/AppHeader.vue'
+import { processContent } from '@/script/markdown'
+
 
 const route = useRoute()
 const router = useRouter()
@@ -52,12 +54,10 @@ const getDetailData = async () => {
 
   try {
     // 假设ContentItem有一个getContentDetail方法，如果没有，可以使用getContentItem后过滤
-    const response = await ContentItem.getArticles()
+    const response = await ContentItem.getArticlesWithoutToken()
     console.log('Detail API Response:', response)
-
     if (response && response.data) {
       let items = []
-
       // 处理可能的不同响应格式
       if (Array.isArray(response.data)) {
         items = response.data
@@ -70,6 +70,10 @@ const getDetailData = async () => {
       // 根据ID查找对应内容
       const found = items.find(item => item.id == id)
       if (found) {
+        // 处理 Markdown 内容
+        if (found.content) {
+          found.content = processContent(found.content)
+        }
         detailData.value = found
         console.log('Detail data loaded:', detailData.value)
       } else {

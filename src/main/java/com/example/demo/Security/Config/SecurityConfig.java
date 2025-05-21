@@ -45,11 +45,6 @@ public class SecurityConfig {
             "/getdata",
             "/getAllTag",
             "/getTagNameContent",
-            "/backside/dataContent", 
-            "/backside/insertContent",
-            "/backside/updateContent",
-            "/backside/deleteContent/**",
-            "/backside/gettag",
             
             // 评论相关 - 公开接口
             "/comment/list/**",
@@ -66,10 +61,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(AUTH_WHITELIST).permitAll()
                         .anyRequest().authenticated());
-
         // 添加JWT过滤器，在用户名密码过滤器之前
         http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
-
         return http.build();
     }
 

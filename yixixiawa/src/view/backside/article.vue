@@ -178,11 +178,10 @@ const submitting = ref(false)
 // 改进预览功能
 const safePreviewContent = computed(() => {
   try {
-    // 使用processContent转换markdown并进行安全处理
-    return form.value.content ? processContent(form.value.content) : ''
+    return form.value.content ? processContent(form.value.content) : '';
   } catch (error) {
-    console.error('Markdown processing error:', error)
-    return `<div class="error-message">Markdown渲染错误，请检查语法</div>`
+    console.error('Markdown processing error:', error);
+    return `<div class="error-message">Markdown渲染错误: ${error.message || '未知错误'}</div>`;
   }
 })
 
@@ -411,7 +410,7 @@ const saveTag = async () => {
 
       const response = await axios[method](url, requestData)
 
-      if (response.data && response.data.code === 200) {
+      if (response.data && response.code === 200) {
         ElMessage.success(isUpdate ? '更新标签成功' : '创建标签成功')
         tagFormVisible.value = false
         fetchTags()
@@ -673,50 +672,52 @@ onMounted(() => {
   max-height: 500px
   line-height: 1.6
   
-  h1, h2, h3, h4, h5, h6
-    margin-top: 1em
-    margin-bottom: 0.5em
-  
-  p
-    margin-bottom: 1em
-  
-  code
-    background-color: #f6f8fa
-    border-radius: 3px
-    padding: 0.2em 0.4em
-    font-family: monospace
-  
-  pre
-    background-color: #f6f8fa
-    border-radius: 3px
-    padding: 16px
-    overflow-x: auto
+  // 确保Markdown内容正确显示
+  .markdown-content
+    h1, h2, h3, h4, h5, h6
+      margin-top: 1em
+      margin-bottom: 0.5em
     
-    code
-      background-color: transparent
-      padding: 0
-  
-  blockquote
-    padding-left: 16px
-    border-left: 4px solid #dfe2e5
-    color: #6a737d
+    p
+      margin-bottom: 1em
     
-  img
-    max-width: 100%
-    height: auto
-  
-  table
-    border-collapse: collapse
-    width: 100%
-    margin-bottom: 16px
-    
-    th, td
-      border: 1px solid #dfe2e5
-      padding: 8px
+    pre
+      margin-bottom: 1em
+      border-radius: 6px
+      overflow-x: auto
       
-    th
-      background-color: #f6f8fa
-      font-weight: 600
+      code
+        font-family: monospace
+    
+    blockquote
+      padding-left: 16px
+      border-left: 4px solid #dfe2e5
+      color: #6a737d
+      margin: 1em 0
+    
+    img
+      max-width: 100%
+      height: auto
+    
+    table
+      border-collapse: collapse
+      width: 100%
+      margin-bottom: 16px
+      
+      th, td
+        border: 1px solid #dfe2e5
+        padding: 8px
+        
+      th
+        background-color: #f6f8fa
+        font-weight: 600
+    
+    ul, ol
+      padding-left: 24px
+      margin-bottom: 1em
+    
+    li
+      margin-bottom: 0.5em
 
   .error-message
     color: #f56c6c
