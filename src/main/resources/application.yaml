@@ -1,22 +1,26 @@
 spring:
   datasource:
-    url: jdbc:mysql://192.168.1.8:3306/blog
-    username: root
-    password: 2936342359Mysql
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://localhost:3306/blog}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:password}
+    driver-class-name: ${DB_DRIVER:com.mysql.cj.jdbc.Driver}
   main:
     allow-bean-definition-overriding: true
   data:
     redis:
-      host: 192.168.1.8
-      port: 6379
-      database: 0
-      timeout: 10000
-      password: 2936342359TAIxiu
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DATABASE:0}
+      timeout: ${REDIS_TIMEOUT:10000}
+      password: ${REDIS_PASSWORD:}
   servlet:
     multipart:
-      max-file-size: 10MB
-      max-request-size: 10MB
+      max-file-size: ${UPLOAD_MAX_FILE_SIZE:10MB}
+      max-request-size: ${UPLOAD_MAX_REQUEST_SIZE:10MB}
+  security:
+    user:
+      name: user
+      password: password
 
 mybatis-plus:
   configuration:
@@ -26,26 +30,27 @@ mybatis-plus:
 
 # 服务器配置
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
   servlet:
-    context-path: /api
+    context-path: ${SERVER_CONTEXT_PATH:/api}
 
 # SpringDoc OpenAPI配置
 springdoc:
   api-docs:
-    path: /v3/api-docs
-    enabled: true
+    path: ${SPRINGDOC_API_DOCS_PATH:/v3/api-docs}
+    enabled: ${SPRINGDOC_API_DOCS_ENABLED:true}
   swagger-ui:
-    path: /swagger-ui.html
-    enabled: true
-    tags-sorter: alpha
-    operations-sorter: alpha
-  show-actuator: true
-  default-produces-media-type: application/json
+    path: ${SPRINGDOC_SWAGGER_UI_PATH:/swagger-ui.html}
+    enabled: ${SPRINGDOC_SWAGGER_UI_ENABLED:true}
+    tags-sorter: ${SPRINGDOC_TAGS_SORTER:alpha}
+    operations-sorter: ${SPRINGDOC_OPERATIONS_SORTER:alpha}
+  show-actuator: ${SPRINGDOC_SHOW_ACTUATOR:true}
+  default-produces-media-type: ${SPRINGDOC_DEFAULT_PRODUCES_MEDIA_TYPE:application/json}
 
 # 文件存储配置
 file:
-  upload-dir: ./uploads
-  base-url: ${FILE_SERVER_URL:http://localhost:${server.port}${server.servlet.context-path}/files}
-  allowed-extensions: jpg,jpeg,png,gif,webp
-  static-access-path: /files/**
+  upload-dir: ${FILE_UPLOAD_DIR:./uploads}
+  base-url: ${FILE_BASE_URL:http://localhost:${server.port}${server.servlet.context-path}/files}
+  allowed-extensions: ${FILE_ALLOWED_EXTENSIONS:jpg,jpeg,png,gif,webp}
+  static-access-path: ${FILE_STATIC_ACCESS_PATH:/files/**}
+

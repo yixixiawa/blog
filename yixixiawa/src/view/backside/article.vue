@@ -52,30 +52,8 @@
           </div>
         </el-form-item>
         <el-form-item label="内容" prop="content" class="content-item">
-          <el-tabs type="border-card" class="editor-tabs">
-            <el-tab-pane label="编辑">
-              <div class="editor-toolbar">
-                <el-upload action="/api/upload" :show-file-list="false" :before-upload="beforeImageUpload"
-                  :on-success="handleImageSuccess" :on-error="handleImageError" accept="image/*">
-                  <el-button size="small" type="primary" :loading="imageUploading">
-                    <el-icon>
-                      <Picture />
-                    </el-icon> 插入图片
-                  </el-button>
-                </el-upload>
-                <el-tooltip content="支持Markdown格式" placement="top">
-                  <el-icon>
-                    <InfoFilled />
-                  </el-icon>
-                </el-tooltip>
-              </div>
-              <el-input type="textarea" v-model="form.content" :rows="15" placeholder="请输入文章内容，支持Markdown格式"
-                resize="none" class="content-editor" @keydown.tab.prevent="handleTabKey"></el-input>
-            </el-tab-pane>
-            <el-tab-pane label="预览">
-              <div class="markdown-preview" v-html="safePreviewContent"></div>
-            </el-tab-pane>
-          </el-tabs>
+          <el-input type="textarea" v-model="form.content" :rows="15" placeholder="请输入文章内容" resize="none"
+            class="content-editor" @keydown.tab.prevent="handleTabKey"></el-input>
         </el-form-item>
         <el-form-item class="form-actions">
           <el-button @click="dialogVisible = false">取消</el-button>
@@ -135,10 +113,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, nextTick } from 'vue'
+import { ref, onMounted, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import content from '@/script/content'
-import { processContent } from '@/script/markdown'
 import axios from 'axios'
 import { useRouter } from 'vue-router'
 import { Picture, InfoFilled } from '@element-plus/icons-vue'
@@ -174,21 +151,6 @@ const rules = {
 }
 
 const submitting = ref(false)
-
-// 改进预览功能
-const safePreviewContent = computed(() => {
-  try {
-    return form.value.content ? processContent(form.value.content) : '';
-  } catch (error) {
-    console.error('Markdown processing error:', error);
-    return `<div class="error-message">Markdown渲染错误: ${error.message || '未知错误'}</div>`;
-  }
-})
-
-// 仍然保留原来的预览计算属性以保持兼容性
-const previewContent = computed(() => {
-  return form.value.content ? processContent(form.value.content) : ''
-})
 
 // 处理Tab键，插入制表符而不是切换焦点
 const handleTabKey = (e) => {
@@ -664,81 +626,4 @@ onMounted(() => {
       
     &:hover
       background-color: #363738
-
-.markdown-preview
-  padding: 15px
-  overflow-y: auto
-  min-height: 300px
-  max-height: 500px
-  line-height: 1.6
-  
-  // 确保Markdown内容正确显示
-  .markdown-content
-    h1, h2, h3, h4, h5, h6
-      margin-top: 1em
-      margin-bottom: 0.5em
-    
-    p
-      margin-bottom: 1em
-    
-    pre
-      margin-bottom: 1em
-      border-radius: 6px
-      overflow-x: auto
-      
-      code
-        font-family: monospace
-    
-    blockquote
-      padding-left: 16px
-      border-left: 4px solid #dfe2e5
-      color: #6a737d
-      margin: 1em 0
-    
-    img
-      max-width: 100%
-      height: auto
-    
-    table
-      border-collapse: collapse
-      width: 100%
-      margin-bottom: 16px
-      
-      th, td
-        border: 1px solid #dfe2e5
-        padding: 8px
-        
-      th
-        background-color: #f6f8fa
-        font-weight: 600
-    
-    ul, ol
-      padding-left: 24px
-      margin-bottom: 1em
-    
-    li
-      margin-bottom: 0.5em
-
-  .error-message
-    color: #f56c6c
-    padding: 8px
-    border: 1px solid #f56c6c
-    border-radius: 4px
-    background-color: #fef0f0
-
-// 深色模式下的预览样式
-html.dark .markdown-preview
-  code, pre
-    background-color: #2d2d2d
-    
-  blockquote
-    border-left-color: #4a4a4a
-    color: #b3b3b3
-    
-  table
-    th, td
-      border-color: #4a4a4a
-      
-    th
-      background-color: #2d2d2d
 </style>

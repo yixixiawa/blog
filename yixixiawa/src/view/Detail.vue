@@ -28,12 +28,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ContentItem from '@/script/content'
 import { Loading } from '@element-plus/icons-vue'
 import AppHeader from '@/components/AppHeader.vue'
-import { processContent } from '@/script/markdown'
 
 
 const route = useRoute()
@@ -70,10 +69,6 @@ const getDetailData = async () => {
       // 根据ID查找对应内容
       const found = items.find(item => item.id == id)
       if (found) {
-        // 处理 Markdown 内容
-        if (found.content) {
-          found.content = processContent(found.content)
-        }
         detailData.value = found
         console.log('Detail data loaded:', detailData.value)
       } else {

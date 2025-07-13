@@ -1,0 +1,77 @@
+# 开发环境配置
+spring:
+  profiles:
+    active: dev
+  datasource:
+    url: ${DB_URL:jdbc:mysql://192.168.1.5:3306/blog_dev}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:2936342359Mysql}
+    driver-class-name: ${DB_DRIVER:com.mysql.cj.jdbc.Driver}
+  data:
+    redis:
+      host: ${REDIS_HOST:192.168.1.5}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DATABASE:1}
+      timeout: ${REDIS_TIMEOUT:10000}
+      password: ${REDIS_PASSWORD:2936342359Redis}
+  jpa:
+    show-sql: ${JPA_SHOW_SQL:true}
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+  servlet:
+    multipart:
+      max-file-size: ${UPLOAD_MAX_FILE_SIZE:50MB}
+      max-request-size: ${UPLOAD_MAX_REQUEST_SIZE:50MB}
+  security:
+    user:
+      name: user
+      password: password
+
+
+# 开发环境日志配置
+logging:
+  level:
+    com.example.demo: ${LOG_LEVEL:DEBUG}
+    org.springframework.web: ${WEB_LOG_LEVEL:DEBUG}
+    org.hibernate.SQL: ${SQL_LOG_LEVEL:DEBUG}
+  pattern:
+    console: ${LOG_PATTERN:%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n}
+
+# 开发环境服务器配置
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: ${SERVER_CONTEXT_PATH:/api/dev}
+
+# MyBatis Plus 配置
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  type-aliases-package: com.example.demo.Bean
+  mapper-locations: classpath*:mapper/*.xml
+
+# 开发环境文件存储配置
+file:
+  upload-dir: ${FILE_UPLOAD_DIR:./uploads/dev}
+  base-url: ${FILE_BASE_URL:http://localhost:${server.port}${server.servlet.context-path}/files}
+  max-size: ${FILE_MAX_SIZE:50MB}
+
+# 开发环境SpringDoc配置
+springdoc:
+  swagger-ui:
+    enabled: ${SPRINGDOC_SWAGGER_UI_ENABLED:true}
+    path: ${SPRINGDOC_SWAGGER_UI_PATH:/swagger-ui.html}
+    tags-sorter: ${SPRINGDOC_TAGS_SORTER:alpha}
+    operations-sorter: ${SPRINGDOC_OPERATIONS_SORTER:alpha}
+  api-docs:
+    enabled: ${SPRINGDOC_API_DOCS_ENABLED:true}
+    path: ${SPRINGDOC_API_DOCS_PATH:/v3/api-docs}
+  show-actuator: ${SPRINGDOC_SHOW_ACTUATOR:true}
+  default-produces-media-type: ${SPRINGDOC_DEFAULT_PRODUCES_MEDIA_TYPE:application/json}
+
+# 开发环境CORS配置
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
+  allowed-methods: ${CORS_ALLOWED_METHODS:GET,POST,PUT,DELETE,OPTIONS}
+  allowed-headers: ${CORS_ALLOWED_HEADERS:*}
+  allow-credentials: ${CORS_ALLOW_CREDENTIALS:true}

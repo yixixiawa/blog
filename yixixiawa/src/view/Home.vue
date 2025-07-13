@@ -9,7 +9,7 @@
                             <router-link :to="{ name: 'Detail', query: { id: item.id } }">
                                 <div class="card-content">
                                     <h2>{{ item.title }}</h2>
-                                    <p class="briefintroduction"><span v-html="item.briefIntroduction"></span></p>
+                                    <p class="briefintroduction">{{ item.briefIntroduction }}</p>
                                     <p>浏览量: {{ item.viewCount }}</p>
                                     <div class="time">
                                         <p>最后一次更新时间: {{ item.updateTime }}</p>
