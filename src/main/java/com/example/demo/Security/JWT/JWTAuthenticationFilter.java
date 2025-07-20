@@ -2,8 +2,7 @@ package com.example.demo.Security.JWT;
 
 import com.example.demo.Security.Utils.RedisUtils;
 import io.jsonwebtoken.ExpiredJwtException;
-import io.jsonwebtoken.MalformedJwtException;
-import io.jsonwebtoken.SignatureException;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -37,18 +36,18 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         try {
             String token = extractTokenFromRequest(request);
-            
+
             if (token != null && jwtUtils.validateToken(token)) {
                 String username = jwtUtils.getUsernameFromToken(token);
-                
+
                 // 检查Redis中是否有该token（如果使用了Redis存储）
                 String redisToken = (String) redisUtils.get("token:" + username);
-                
+
                 if (redisToken != null && redisToken.equals(token)) {
                     // 创建认证对象，假设所有用户都有USER角色
                     UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                             username, null, Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER")));
-                    
+
                     // 设置到Spring Security上下文
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                     logger.info("用户 '{}' 已认证", username);
@@ -58,7 +57,7 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
             }
         } catch (ExpiredJwtException e) {
             logger.error("JWT token已过期: {}", e.getMessage());
-        } catch (MalformedJwtException | SignatureException e) {
+        } catch (JwtException e) {
             logger.error("无效的JWT签名: {}", e.getMessage());
         } catch (Exception e) {
             logger.error("无法设置用户认证: {}", e.getMessage());

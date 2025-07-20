@@ -41,7 +41,7 @@ const error = ref('');
 // 切换主题
 const theme = ref('light');
 
-async function getContentdata() {
+async function getContentdata(): Promise<any> {
     loading.value = true;
     error.value = '';
     const res = await ContentItem.getArticlesWithoutToken();
