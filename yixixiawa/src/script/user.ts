@@ -7,6 +7,12 @@ interface UserCredentials {
   password: string;
 }
 
+interface RegisterCredentials {
+  username: string;
+  email: string;
+  password: string;
+}
+
 interface UserResponse {
   token: string;
   user: any;
@@ -18,17 +24,17 @@ const UserService = {
     try {
       // 登录时不应该附加Authorization头，所以这里使用原始axios
       const response = await apiClient.post('/user/login', credentials);
-      
+
       if (response.data && response.data.code === 200 && response.data.data) {
         const { token, user } = response.data.data;
-        
+
         // 保存token和用户信息
         localStorage.setItem('auth_token', token);
         localStorage.setItem('user_info', JSON.stringify(user));
-        
+
         // 设置全局Authorization头
         apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-        
+
         ElMessage.success('登录成功');
         return { token, user };
       } else {
@@ -39,6 +45,36 @@ const UserService = {
     } catch (error: any) {
       console.error('登录错误:', error);
       const errorMsg = error.response?.data?.message || '登录失败，请检查网络连接';
+      ElMessage.error(errorMsg);
+      throw error;
+    }
+  },
+
+  // 用户注册
+  async register(credentials: RegisterCredentials): Promise<UserResponse> {
+    try {
+      const response = await apiClient.post('/user/register', credentials);
+
+      if (response.data && response.data.code === 200 && response.data.data) {
+        const { token, user } = response.data.data;
+
+        // 保存token和用户信息
+        localStorage.setItem('auth_token', token);
+        localStorage.setItem('user_info', JSON.stringify(user));
+
+        // 设置全局Authorization头
+        apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+
+        ElMessage.success('注册成功');
+        return { token, user };
+      } else {
+        const errorMsg = response.data.message || '注册失败';
+        ElMessage.error(errorMsg);
+        throw new Error(errorMsg);
+      }
+    } catch (error: any) {
+      console.error('注册错误:', error);
+      const errorMsg = error.response?.data?.message || '注册失败，请检查网络连接';
       ElMessage.error(errorMsg);
       throw error;
     }
@@ -56,12 +92,12 @@ const UserService = {
           console.warn('后端登出请求失败，但会继续前端登出');
         }
       }
-      
+
       // 清除本地存储和请求头
       localStorage.removeItem('auth_token');
       localStorage.removeItem('user_info');
       delete apiClient.defaults.headers.common['Authorization'];
-      
+
       ElMessage.success('已成功退出登录');
       router.push('/login');
       return true;

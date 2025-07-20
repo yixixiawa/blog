@@ -1,77 +1,230 @@
-# 开发环境配置
+# ==========================================
+# 开发环境配置 (application-dev.yaml)
+# ==========================================
 spring:
   profiles:
     active: dev
+  
+  # 开发环境数据库配置
   datasource:
-    url: ${DB_URL:jdbc:mysql://192.168.1.5:3306/blog_dev}
+    url: ${DB_URL:jdbc:mysql://localhost:3306/blog?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
     username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:2936342359Mysql}
+    password: ${DB_PASSWORD:293634}
     driver-class-name: ${DB_DRIVER:com.mysql.cj.jdbc.Driver}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:5}
+      minimum-idle: ${DB_POOL_MIN_IDLE:1}
+      connection-timeout: ${DB_CONNECTION_TIMEOUT:20000}
+      idle-timeout: ${DB_IDLE_TIMEOUT:300000}
+      max-lifetime: ${DB_MAX_LIFETIME:900000}
+      connection-test-query: SELECT 1
+  
+  # 开发环境Redis配置
   data:
     redis:
-      host: ${REDIS_HOST:192.168.1.5}
+      host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       database: ${REDIS_DATABASE:1}
       timeout: ${REDIS_TIMEOUT:10000}
       password: ${REDIS_PASSWORD:2936342359Redis}
+      lettuce:
+        pool:
+          max-active: ${REDIS_POOL_MAX_ACTIVE:8}
+          max-idle: ${REDIS_POOL_MAX_IDLE:8}
+          min-idle: ${REDIS_POOL_MIN_IDLE:2}
+  
+  # 开发环境JPA配置
   jpa:
+    database-platform: org.hibernate.dialect.MySQL8Dialect
     show-sql: ${JPA_SHOW_SQL:true}
     hibernate:
       ddl-auto: ${JPA_DDL_AUTO:update}
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    properties:
+      hibernate:
+        format_sql: ${JPA_FORMAT_SQL:true}
+        use_sql_comments: ${JPA_USE_SQL_COMMENTS:true}
+        jdbc:
+          batch_size: ${JPA_BATCH_SIZE:20}
+        order_inserts: ${JPA_ORDER_INSERTS:true}
+        order_updates: ${JPA_ORDER_UPDATES:true}
+  
+  # 开发环境文件上传配置
   servlet:
     multipart:
+      enabled: true
       max-file-size: ${UPLOAD_MAX_FILE_SIZE:50MB}
       max-request-size: ${UPLOAD_MAX_REQUEST_SIZE:50MB}
+      location: ${UPLOAD_TEMP_LOCATION:./temp/dev}
+  
+  # 开发环境安全配置
   security:
     user:
-      name: user
-      password: password
+      name: ${SECURITY_USER_NAME:dev_admin}
+      password: ${SECURITY_USER_PASSWORD:dev123456}
+      roles: ${SECURITY_USER_ROLES:ADMIN,USER}
 
-
-# 开发环境日志配置
-logging:
-  level:
-    com.example.demo: ${LOG_LEVEL:DEBUG}
-    org.springframework.web: ${WEB_LOG_LEVEL:DEBUG}
-    org.hibernate.SQL: ${SQL_LOG_LEVEL:DEBUG}
-  pattern:
-    console: ${LOG_PATTERN:%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n}
-
+# ==========================================
 # 开发环境服务器配置
+# ==========================================
 server:
   port: ${SERVER_PORT:8080}
   servlet:
     context-path: ${SERVER_CONTEXT_PATH:/api/dev}
+    encoding:
+      charset: UTF-8
+      force: true
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain,application/javascript,text/css
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-stacktrace: on_param
+    include-exception: true
 
-# MyBatis Plus 配置
+# ==========================================
+# 开发环境MyBatis Plus配置
+# ==========================================
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
-  type-aliases-package: com.example.demo.Bean
+    cache-enabled: false
+    lazy-loading-enabled: false
+    multiple-result-sets-enabled: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  type-aliases-package: com.example.demo.entity
   mapper-locations: classpath*:mapper/*.xml
+  global-config:
+    banner: false
+    db-config:
+      id-type: ASSIGN_ID
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+      insert-strategy: NOT_NULL
+      update-strategy: NOT_NULL
+      select-strategy: NOT_NULL
 
+# ==========================================
+# 开发环境日志配置
+# ==========================================
+logging:
+  level:
+    root: ${LOG_LEVEL_ROOT:INFO}
+    com.example.demo: ${LOG_LEVEL_APP:DEBUG}
+    org.springframework.web: ${LOG_LEVEL_WEB:DEBUG}
+    org.springframework.security: ${LOG_LEVEL_SECURITY:DEBUG}
+    org.hibernate.SQL: ${LOG_LEVEL_SQL:DEBUG}
+    org.hibernate.type.descriptor.sql.BasicBinder: ${LOG_LEVEL_SQL_PARAMS:TRACE}
+    org.mybatis: ${LOG_LEVEL_MYBATIS:DEBUG}
+  pattern:
+    console: "%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(%-5level) %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n%wEx"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level ${PID:- } --- [%t] %-40.40logger{39} : %m%n%wEx"
+  file:
+    name: ${LOG_FILE_NAME:./logs/blog-dev.log}
+    max-size: ${LOG_FILE_MAX_SIZE:50MB}
+    max-history: ${LOG_FILE_MAX_HISTORY:7}
+    total-size-cap: ${LOG_FILE_TOTAL_SIZE_CAP:500MB}
+
+# ==========================================
+# 开发环境SpringDoc配置
+# ==========================================
+springdoc:
+  api-docs:
+    path: ${SPRINGDOC_API_DOCS_PATH:/v3/api-docs}
+    enabled: ${SPRINGDOC_API_DOCS_ENABLED:true}
+  swagger-ui:
+    path: ${SPRINGDOC_SWAGGER_UI_PATH:/swagger-ui.html}
+    enabled: ${SPRINGDOC_SWAGGER_UI_ENABLED:true}
+    tags-sorter: alpha
+    operations-sorter: alpha
+    display-request-duration: true
+    display-operation-id: true
+    show-extensions: true
+    show-common-extensions: true
+    try-it-out-enabled: true
+  show-actuator: ${SPRINGDOC_SHOW_ACTUATOR:true}
+  default-produces-media-type: application/json
+  default-consumes-media-type: application/json
+  cache:
+    disabled: true
+
+# ==========================================
 # 开发环境文件存储配置
+# ==========================================
 file:
   upload-dir: ${FILE_UPLOAD_DIR:./uploads/dev}
-  base-url: ${FILE_BASE_URL:http://localhost:${server.port}${server.servlet.context-path}/files}
+  base-url: ${FILE_BASE_URL:http://localhost:8080/api/dev/files}
+  allowed-extensions: ${FILE_ALLOWED_EXTENSIONS:jpg,jpeg,png,gif,webp,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,md,zip,rar}
   max-size: ${FILE_MAX_SIZE:50MB}
+  static-access-path: ${FILE_STATIC_ACCESS_PATH:/files/**}
+  temp-dir: ${FILE_TEMP_DIR:./temp/dev}
 
-# 开发环境SpringDoc配置
-springdoc:
-  swagger-ui:
-    enabled: ${SPRINGDOC_SWAGGER_UI_ENABLED:true}
-    path: ${SPRINGDOC_SWAGGER_UI_PATH:/swagger-ui.html}
-    tags-sorter: ${SPRINGDOC_TAGS_SORTER:alpha}
-    operations-sorter: ${SPRINGDOC_OPERATIONS_SORTER:alpha}
-  api-docs:
-    enabled: ${SPRINGDOC_API_DOCS_ENABLED:true}
-    path: ${SPRINGDOC_API_DOCS_PATH:/v3/api-docs}
-  show-actuator: ${SPRINGDOC_SHOW_ACTUATOR:true}
-  default-produces-media-type: ${SPRINGDOC_DEFAULT_PRODUCES_MEDIA_TYPE:application/json}
-
+# ==========================================
 # 开发环境CORS配置
+# ==========================================
 cors:
-  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
-  allowed-methods: ${CORS_ALLOWED_METHODS:GET,POST,PUT,DELETE,OPTIONS}
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173,http://localhost:8081,http://127.0.0.1:3000,http://127.0.0.1:5173}
+  allowed-methods: ${CORS_ALLOWED_METHODS:GET,POST,PUT,DELETE,OPTIONS,PATCH}
   allowed-headers: ${CORS_ALLOWED_HEADERS:*}
+  exposed-headers: ${CORS_EXPOSED_HEADERS:Authorization,Content-Type,X-Total-Count}
   allow-credentials: ${CORS_ALLOW_CREDENTIALS:true}
+  max-age: ${CORS_MAX_AGE:3600}
+
+# ==========================================
+# 开发环境JWT配置
+# ==========================================
+jwt:
+  secret: ${JWT_SECRET:devSecretKey123456789012345678901234567890AbCdEf}
+  expiration: ${JWT_EXPIRATION:86400000}
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
+  header: ${JWT_HEADER:Authorization}
+  token-prefix: ${JWT_TOKEN_PREFIX:Bearer }
+
+# ==========================================
+# 开发环境应用配置
+# ==========================================
+app:
+  name: ${APP_DISPLAY_NAME:博客管理系统-开发版}
+  version: ${APP_VERSION:1.0.0-DEV}
+  description: ${APP_DESCRIPTION:基于Spring Boot的博客管理系统开发环境}
+  debug-mode: ${APP_DEBUG_MODE:true}
+  contact:
+    name: ${APP_CONTACT_NAME:开发团队}
+    email: ${APP_CONTACT_EMAIL:dev@example.com}
+    url: ${APP_CONTACT_URL:http://localhost:8080}
+
+# ==========================================
+# 开发环境管理端点配置
+# ==========================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: ${MANAGEMENT_ENDPOINTS_INCLUDE:*}
+      base-path: ${MANAGEMENT_BASE_PATH:/actuator}
+      cors:
+        allowed-origins: ${MANAGEMENT_CORS_ORIGINS:http://localhost:3000,http://localhost:5173}
+        allowed-methods: ${MANAGEMENT_CORS_METHODS:GET,POST}
+  endpoint:
+    health:
+      show-details: ${MANAGEMENT_HEALTH_SHOW_DETAILS:always}
+      show-components: always
+    info:
+      enabled: true
+    shutdown:
+      enabled: ${MANAGEMENT_SHUTDOWN_ENABLED:false}
+  info:
+    env:
+      enabled: true
+    java:
+      enabled: true
+    os:
+      enabled: true
+
+# ==========================================
+# 开发环境特殊配置
+# ==========================================
+debug: ${DEBUG_MODE:true}

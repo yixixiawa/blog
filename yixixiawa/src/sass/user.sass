@@ -8,7 +8,7 @@
     background-position: center
 
 .login-card
-    width: 400px
+    width: 450px
     background: rgba(255, 255, 255, 0.1)
     backdrop-filter: blur(20px)
     border: 1px solid rgba(255, 255, 255, 0.2)
@@ -22,6 +22,25 @@
     font-size: 28px
     font-weight: 500
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3)
+
+.auth-tabs
+    margin-top: 20px
+
+:deep(.el-tabs__header)
+    margin-bottom: 20px
+
+:deep(.el-tabs__nav-wrap::after)
+    background-color: rgba(255, 255, 255, 0.2)
+
+:deep(.el-tabs__item)
+    color: rgba(255, 255, 255, 0.7)
+    font-size: 16px
+    font-weight: 500
+    &.is-active
+        color: #409EFF
+
+:deep(.el-tabs__active-bar)
+    background-color: #409EFF
 
 .submit-btn
     width: 100%
