@@ -27,7 +27,7 @@
         </el-form-item>
 
         <el-form-item label="简介" prop="briefIntroduction">
-          <el-input type="textarea" v-model="form.briefIntroduction" rows="8" placeholder="请输入文章简介，会显示在文章列表中"
+          <el-input type="textarea" v-model="form.briefIntroduction" :rows="8" placeholder="请输入文章简介，会显示在文章列表中"
             maxlength="200" show-word-limit></el-input>
         </el-form-item>
 
@@ -359,6 +359,7 @@ const saveTag = async () => {
       const method = isUpdate ? 'put' : 'post'
 
       const requestData = {
+        tagId: tagForm.value.id,
         tagName: tagForm.value.tagName,
         tagAlias: tagForm.value.tagAlias,
         description: tagForm.value.description,
@@ -372,7 +373,7 @@ const saveTag = async () => {
 
       const response = await axios[method](url, requestData)
 
-      if (response.data && response.code === 200) {
+      if (response.data && response.data.code === 200) {
         ElMessage.success(isUpdate ? '更新标签成功' : '创建标签成功')
         tagFormVisible.value = false
         fetchTags()

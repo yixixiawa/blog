@@ -99,7 +99,7 @@ const tagFormRef = ref()
 
 // 表单数据
 const tagForm = reactive({
-  tagId: null,
+  tagId: null as number | null,
   tagName: '',
   tagAlias: '',
   description: '',
@@ -142,9 +142,20 @@ const fetchTags = async () => {
     const tagList = await TagService.getAllTags()
     tags.value = tagList
     total.value = tagList.length
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取标签列表失败:', error)
-    ElMessage.error('获取标签列表失败')
+    // 优化错误消息显示
+    let errorMessage = '';
+    if (error instanceof Error) {
+      errorMessage = error.message;
+    } else if (typeof error === 'string') {
+      errorMessage = error;
+    } else if (error?.response?.data?.message) {
+      errorMessage = error.response.data.message;
+    } else {
+      errorMessage = '获取标签列表失败';
+    }
+    ElMessage.error(errorMessage);
   } finally {
     loading.value = false
   }
@@ -167,7 +178,7 @@ const openAddTagDialog = () => {
 }
 
 // 编辑标签
-const handleEdit = (row) => {
+const handleEdit = (row: any) => {
   isEdit.value = true
   Object.assign(tagForm, {
     tagId: row.tagId,
@@ -183,7 +194,7 @@ const handleEdit = (row) => {
 }
 
 // 删除标签
-const handleDelete = async (row) => {
+const handleDelete = async (row: any) => {
   if (!checkAuth()) return
 
   try {
@@ -200,10 +211,21 @@ const handleDelete = async (row) => {
     await TagService.deleteTag(row.tagId)
     ElMessage.success('删除标签成功')
     fetchTags()
-  } catch (error) {
+  } catch (error: any) {
     if (error !== 'cancel') {
       console.error('删除标签失败:', error)
-      ElMessage.error(typeof error === 'string' ? error : '删除标签失败')
+      // 优化错误消息显示
+      let errorMessage = '';
+      if (error instanceof Error) {
+        errorMessage = error.message;
+      } else if (typeof error === 'string') {
+        errorMessage = error;
+      } else if (error?.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      } else {
+        errorMessage = '删除标签失败';
+      }
+      ElMessage.error(errorMessage);
     }
   }
 }
@@ -213,31 +235,47 @@ const submitForm = async () => {
   if (!checkAuth()) return
   if (!tagFormRef.value) return
 
-  await tagFormRef.value.validate(async (valid) => {
+  try {
+    const valid = await tagFormRef.value.validate()
     if (!valid) return
 
     submitting.value = true
-    try {
-      if (isEdit.value) {
-        await TagService.updateTag(tagForm.tagId, tagForm)
-        ElMessage.success('更新标签成功')
-      } else {
-        await TagService.createTag(tagForm)
-        ElMessage.success('创建标签成功')
-      }
-      dialogVisible.value = false
-      fetchTags()
-    } catch (error) {
-      console.error('保存标签失败:', error)
-      ElMessage.error(typeof error === 'string' ? error : (isEdit.value ? '更新标签失败' : '创建标签失败'))
-    } finally {
-      submitting.value = false
+
+    if (isEdit.value) {
+      const { tagId, ...tagData } = tagForm
+      await TagService.updateTag(tagForm.tagId!, tagData)
+      ElMessage.success('更新标签成功')
+    } else {
+      const { tagId, ...tagData } = tagForm
+      await TagService.createTag(tagData)
+      ElMessage.success('创建标签成功')
     }
-  })
+
+    // 成功后关闭对话框并刷新数据
+    dialogVisible.value = false
+    await fetchTags()
+
+  } catch (error: any) {
+    console.error('保存标签失败:', error);
+    // 优化错误消息显示
+    let errorMessage = '';
+    if (error instanceof Error) {
+      errorMessage = error.message;
+    } else if (typeof error === 'string') {
+      errorMessage = error;
+    } else if (error?.response?.data?.message) {
+      errorMessage = error.response.data.message;
+    } else {
+      errorMessage = isEdit.value ? '更新标签失败' : '创建标签失败';
+    }
+    ElMessage.error(errorMessage);
+  } finally {
+    submitting.value = false
+  }
 }
 
 // 分页处理
-const handlePageChange = (page) => {
+const handlePageChange = (page: number) => {
   currentPage.value = page
 }
 

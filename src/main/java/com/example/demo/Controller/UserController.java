@@ -48,12 +48,12 @@ public class UserController {
         // 参数验证
         if (user.getUsername() == null || user.getUsername().trim().isEmpty() ||
                 user.getPassword() == null || user.getPassword().trim().isEmpty()) {
-            return Result.of(GeneralStatusCode.PARAM_ERROR);
+            return Result.of(GeneralStatusCode.BAD_REQUEST);
         }
 
         // 检查用户名是否已存在
         if (userService.findByUsername(user.getUsername()) != null) {
-            return Result.of(UserStatusCode.USER_BEEN_ACTIVE);
+            return Result.of(UserStatusCode.CONFLICT);
         }
         // 加密密码并保存用户
         user.setPassword(passwordEncoder.encode(user.getPassword()));
@@ -68,7 +68,7 @@ public class UserController {
         // 参数验证
         if (user.getUsername() == null || user.getUsername().trim().isEmpty() ||
                 user.getPassword() == null || user.getPassword().trim().isEmpty()) {
-            return Result.of(UserStatusCode.EMPTY_USERNAME_PASSWORD);
+            return Result.of(UserStatusCode.EMPTY_CREDENTIALS);
         }
 
         // 查询用户
@@ -76,12 +76,12 @@ public class UserController {
 
         // 用户不存在
         if (userDB == null) {
-            return Result.of(UserStatusCode.USER_NOT_FOUND);
+            return Result.of(UserStatusCode.NOT_FOUND);
         }
 
         // 验证密码
         if (!passwordEncoder.matches(user.getPassword(), userDB.getPassword())) {
-            return Result.of(UserStatusCode.PASSWORD_ERROR);
+            return Result.of(UserStatusCode.UNAUTHORIZED);
         }
 
         // 生成JWT令牌
@@ -110,7 +110,7 @@ public class UserController {
             if (token != null && token.startsWith("Bearer ")) {
                 String jwtToken = token.substring(7);
                 String username = jwtutils.getUsernameFromToken(jwtToken);
-                
+
                 if (username != null) {
                     jwtutils.revokeToken(username);
                     return Result.success("退出成功");

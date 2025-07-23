@@ -39,7 +39,7 @@ public class BacksideController {
     @Operation(summary = "获取所有文章", description = "获取系统中所有文章")
     public Result getData() {
         if (contentService == null) {
-            return Result.of(ContentStatusCode.ERROR_NOT_NULL);
+            return Result.of(ContentStatusCode.PARAM_ERROR);
         }
         return Result.of(ContentStatusCode.SUCCESS, contentService.list());
     }
@@ -64,10 +64,10 @@ public class BacksideController {
             }
 
             return result ? Result.of(ContentStatusCode.SUCCESS, content)
-                    : Result.of(ContentStatusCode.ERROR_NOT_PERMISSION);
+                    : Result.of(ContentStatusCode.UNAUTHORIZED);
         } catch (Exception e) {
             e.printStackTrace();
-            return Result.of(ContentStatusCode.ERROR);
+            return Result.of(ContentStatusCode.INTERNAL_ERROR);
         }
     }
 
@@ -89,10 +89,10 @@ public class BacksideController {
                 contentTagService.updateContentTags(content.getId(), tagIds);
             }
 
-            return result ? Result.success("更新成功", content) : Result.of(ContentStatusCode.ERROR, false);
+            return result ? Result.success("更新成功", content) : Result.of(ContentStatusCode.INTERNAL_ERROR, false);
         } catch (Exception e) {
             e.printStackTrace();
-            return Result.of(ContentStatusCode.ERROR);
+            return Result.of(ContentStatusCode.INTERNAL_ERROR);
         }
     }
 
@@ -101,7 +101,7 @@ public class BacksideController {
     @Operation(summary = "删除文章", description = "删除指定ID的文章")
     public Result deleteContent(@PathVariable Long id) {
         boolean result = contentService.removeById(id);
-        return result ? Result.of(ContentStatusCode.SUCCESS, true) : Result.of(ContentStatusCode.ERROR, false);
+        return result ? Result.of(ContentStatusCode.SUCCESS, true) : Result.of(ContentStatusCode.INTERNAL_ERROR, false);
     }
 
     @GetMapping("/getAllTag")
@@ -109,7 +109,7 @@ public class BacksideController {
     @Operation(summary = "获取标签", description = "获取所有可用标签")
     public Result getTag() {
         if (contentService == null) {
-            return Result.of(ContentStatusCode.ERROR_NOT_NULL);
+            return Result.of(ContentStatusCode.PARAM_ERROR);
         }
         return Result.of(GeneralStatusCode.SUCCESS, contentService.list());
     }
@@ -120,7 +120,7 @@ public class BacksideController {
         try {
             Content content = contentService.getById(contentId);
             if (content == null) {
-                return Result.of(ContentStatusCode.ERROR_NOT_NULL);
+                return Result.of(ContentStatusCode.NOT_FOUND);
             }
             List<Integer> tagIds = contentTagService.getTagIdsByContentId(contentId);
             List<Map<String, Object>> tags = tagService.listByIds(tagIds)
@@ -142,7 +142,7 @@ public class BacksideController {
             return Result.of(ContentStatusCode.SUCCESS, result);
         } catch (Exception e) {
             e.printStackTrace();
-            return Result.of(ContentStatusCode.ERROR);
+            return Result.of(ContentStatusCode.INTERNAL_ERROR);
         }
     }
 

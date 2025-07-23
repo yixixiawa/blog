@@ -6,23 +6,23 @@ import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
-public class Userlogincode {
+public class UserLoginCode {
     private int code;
     private String msg;
 
     // 使用枚举构造状态码响应
-    public Userlogincode(UserStatusCode statusCode) {
+    public UserLoginCode(UserStatusCode statusCode) {
         this.code = statusCode.getCode();
         this.msg = statusCode.getMessage();
     }
 
     // 创建成功响应
-    public static Userlogincode success() {
-        return new Userlogincode(UserStatusCode.SUCCESS);
+    public static UserLoginCode success() {
+        return new UserLoginCode(UserStatusCode.SUCCESS);
     }
 
     // 创建错误响应
-    public static Userlogincode error(UserStatusCode statusCode) {
-        return new Userlogincode(statusCode);
+    public static UserLoginCode error(UserStatusCode statusCode) {
+        return new UserLoginCode(statusCode);
     }
 }

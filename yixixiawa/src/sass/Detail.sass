@@ -1,3 +1,29 @@
+@use "variables" as *
+
+// 主题背景样式
+.light, .dark
+    min-height: 100vh
+    background-position: center center
+    background-size: cover
+    transition: all 0.5s
+    a
+        text-decoration: none
+        color: inherit
+
+.light
+    background-image: url("@/bgimage/light/lightimg4.jpg")
+    color: #303133
+    a
+        color: #303133
+
+.dark
+    background-image: url("@/bgimage/dark/darkimg.jpg")
+    color: #fff
+    a
+        color: #fff
+    h1
+        color: #fff
+
 .detail-container
     min-height: 100vh
     background-position: center center
@@ -99,6 +125,57 @@
         border: 1px solid rgba(255, 255, 255, 0.2)
         &:hover
             transform: translateY(-2px)
+
+    .article-meta
+        margin-bottom: 20px
+        display: flex
+        align-items: center
+        gap: 15px
+        padding: 15px
+        background: rgba(255, 255, 255, 0.2)
+        backdrop-filter: blur(10px)
+        border-radius: 8px
+        flex-wrap: wrap
+
+        .meta-item
+            display: flex
+            align-items: center
+            gap: 5px
+            font-size: 0.9rem
+            opacity: 0.8
+
+            .tags-container
+                display: flex
+                gap: 5px
+                flex-wrap: wrap
+
+                .article-tag
+                    font-size: 0.8rem
+
+    .content-wrapper
+        .content-card
+            background: rgba(255, 255, 255, 0.3)
+            backdrop-filter: blur(10px)
+            border: 1px solid rgba(255, 255, 255, 0.2)
+
+            .rendered-content
+                line-height: 1.6
+                font-size: 16px
+
+                img
+                    max-width: 100%
+                    height: auto
+                    display: block
+                    margin: 15px auto
+                    border-radius: 8px
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1)
+
+                a
+                    color: #409eff
+                    text-decoration: underline
+
+                    &:hover
+                        color: #66b1ff
 
 .content
     margin-top: 20px

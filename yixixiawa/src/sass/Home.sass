@@ -1,9 +1,37 @@
+@use "variables" as *
+
+// 主题背景样式（从AppHeader.sass移植）
+.light, .dark
+    min-height: 100vh
+    background-position: center center
+    background-size: cover
+    transition: all 0.5s
+    a
+        text-decoration: none
+        color: inherit
+
+.light
+    background-image: url("@/bgimage/light/lightimg4.jpg")
+    color: #303133
+    a
+        color: #303133
+
+.dark
+    background-image: url("@/bgimage/dark/darkimg.jpg")
+    color: #fff
+    a
+        color: #fff
+    h1
+        color: #fff
+
 .el-tabs__content
     height: 100%
 
 // Add header style to remove bottom margin
 header, .el-header
     margin-bottom: 0 !important
+    margin: 0
+    padding: 0
 
 .home-container
     min-height: 100vh
@@ -12,35 +40,98 @@ header, .el-header
     backdrop-filter: blur(10px)
 
 .content-container
-    padding: 20px
+    padding: 15px
+
+    .current-tag-info
+        margin-bottom: 20px
+        display: flex
+        align-items: center
+        gap: 10px
+        padding: 15px
+        background: rgba(255, 255, 255, 0.2)
+        backdrop-filter: blur(10px)
+        border-radius: 8px
+        border-left: 4px solid var(--el-color-primary)
+
+        .tag-description
+            font-style: italic
+            opacity: 0.8
+
+        .article-count
+            font-size: 0.9rem
+            opacity: 0.7
+
     .content-card
         margin-bottom: 20px
         background: rgba(255, 255, 255, 0.3)
         backdrop-filter: blur(10px)
         border: 1px solid rgba(255, 255, 255, 0.2)
         transition: all 0.3s
+
         &:hover
             transform: translateY(-5px)
             box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2)
+
         .card-content
+            text-decoration: none
+            color: inherit
+
             h2
                 margin: 0 0 10px 0
-                font-size: 1.2rem
+                font-size: 1.3rem
                 font-weight: 500
-            p
-                margin: 0
-                font-size: 1rem
-                color: inherit
-                opacity: 0.8
-            .time
-                float: right
+                line-height: 1.4
+
             .briefintroduction
-                margin-bottom: 10px
-        .item-action
-            display: flex
-            justify-content: space-between
-            align-items: center
-            margin-top: 10px
+                margin-bottom: 15px
+                line-height: 1.6
+                opacity: 0.8
+                display: -webkit-box
+                -webkit-line-clamp: 3
+                -webkit-box-orient: vertical
+                overflow: hidden
+
+            .article-meta
+                margin-bottom: 15px
+
+                p
+                    margin: 5px 0
+                    font-size: 0.9rem
+                    opacity: 0.7
+
+                .article-tags
+                    display: flex
+                    gap: 5px
+                    flex-wrap: wrap
+                    margin-top: 8px
+
+                    .article-tag
+                        font-size: 0.8rem
+
+            .time
+                p
+                    margin: 0
+                    font-size: 0.8rem
+                    opacity: 0.6
+                    float: right
+
+.loading-container,
+.error-container,
+.empty-container
+    display: flex
+    justify-content: center
+    align-items: center
+    min-height: 200px
+    flex-direction: column
+
+    .is-loading
+        animation: loading-rotate 2s linear infinite
+
+@keyframes loading-rotate
+    0%
+        transform: rotate(0deg)
+    100%
+        transform: rotate(360deg)
 
 :deep(.el-card)
     border-radius: 12px
@@ -52,9 +143,41 @@ header, .el-header
     &:hover
         transform: translateY(-2px)
 
+:deep(.el-menu)
+    background: transparent !important
+
+:deep(.el-menu-item)
+    background: transparent !important
+
+// 主题切换
+.dark
+    .home-container
+        background: rgba(0, 0, 0, 0.2)
+
+    .content-container
+        .current-tag-info
+            background: rgba(0, 0, 0, 0.3)
+
+        .content-card
+            background: rgba(0, 0, 0, 0.4)
+            border: 1px solid rgba(255, 255, 255, 0.1)
+
+// 响应式设计
 @media screen and (max-width: 768px)
+    .home-container
+        h1
+            font-size: 1.4rem
+
     .content-container
         padding: 10px
+
+        .current-tag-info
+            padding: 10px
+
+        .content-card
+            .card-content
+                h2
+                    font-size: 1.1rem
 
 @media screen and (max-width: 480px)
     .content-container

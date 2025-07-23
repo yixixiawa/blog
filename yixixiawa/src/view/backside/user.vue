@@ -4,7 +4,6 @@
       <template #header>
         <h2 class="login-title">{{ activeTab === 'login' ? '用户登录' : '用户注册' }}</h2>
       </template>
-
       <!-- 标签页切换 -->
       <el-tabs v-model="activeTab" class="auth-tabs" @tab-change="handleTabChange">
         <el-tab-pane label="登录" name="login">
@@ -24,7 +23,6 @@
             </el-form-item>
           </el-form>
         </el-tab-pane>
-
         <el-tab-pane label="注册" name="register">
           <el-form ref="registerFormRef" :model="registerForm" :rules="registerRules" label-position="top"
             @submit.prevent="handleRegister">
@@ -223,13 +221,11 @@ const register = async () => {
           email: registerForm.email,
           password: registerForm.password
         });
-
         // 注册成功，更新store并跳转
         userStore.setUserData(userData.token, userData.user);
         router.push('/backside');
       } catch (error: any) {
         console.error('注册失败:', error);
-        // 错误处理已经在user服务中完成
       } finally {
         registerLoading.value = false;
       }

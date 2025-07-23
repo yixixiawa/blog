@@ -45,10 +45,10 @@ const privateRoutes: RouteRecordRaw[] = [
         name: 'articlemanager',
         component: article,
         meta: { requiresAuth: true }
-      },{
-        path:'tagsmanager',
-        name:'tagsmanager',
-        component:tagsmanager,
+      }, {
+        path: 'tagsmanager',
+        name: 'tagsmanager',
+        component: tagsmanager,
         meta: { title: '标签管理', requiresAuth: true }
       }
     ]
@@ -63,7 +63,7 @@ const router = createRouter({
 // 全局前置守卫
 router.beforeEach(async (to, _from, next) => {
   const token = localStorage.getItem('auth_token');
-  
+
   // 检查路由是否存在
   if (to.matched.length === 0) {
     ElMessage.error('页面不存在');
@@ -77,8 +77,8 @@ router.beforeEach(async (to, _from, next) => {
       ElMessage.warning('请先登录');
       next('/login');
       return;
-    } 
-    
+    }
+
     // 验证token有效性 - 简化逻辑，避免阻止登录
     axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
     next(); // 直接放行，后续API请求会验证权限
@@ -105,7 +105,7 @@ export const removePrivateRoutes = () => {
   // 清除所有认证相关信息
   localStorage.removeItem('auth_token');
   localStorage.removeItem('user_info');
-  
+
   // 清除请求头中的授权信息
   delete axios.defaults.headers.common['Authorization'];
 };

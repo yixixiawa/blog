@@ -42,8 +42,8 @@ public class FrontsideController {
     @SuppressWarnings("rawtypes")
     public Result getdata() {
         List<Content> contents = contentService.list();
-        if(contents == null || contents.isEmpty()){
-            return Result.of(ContentStatusCode.ERROR_NOT_NULL);
+        if (contents == null || contents.isEmpty()) {
+            return Result.of(ContentStatusCode.NOT_FOUND);
         }
         return Result.of(ContentStatusCode.SUCCESS, contents);
     }
@@ -55,13 +55,13 @@ public class FrontsideController {
     public Result getAllTag() {
         LambdaQueryWrapper<TagName> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.orderByAsc(TagName::getTagId);
-        
+
         List<TagName> tagList = tagService.list(queryWrapper);
-        
+
         if (tagList.isEmpty()) {
-            return Result.of(ContentStatusCode.ERROR_NOT_NULL);
+            return Result.of(ContentStatusCode.NOT_FOUND);
         }
-        
+
         List<Map<String, Object>> tags = new java.util.ArrayList<>();
         for (TagName tag : tagList) {
             Map<String, Object> map = new HashMap<>();
@@ -81,7 +81,7 @@ public class FrontsideController {
     public Result getTagNameContent() {
         List<TagName> tags = tagService.list();
         if (tags == null || tags.isEmpty()) {
-            return Result.of(ContentStatusCode.ERROR_NOT_NULL);
+            return Result.of(ContentStatusCode.NOT_FOUND);
         }
         return Result.of(ContentStatusCode.SUCCESS, tags);
     }

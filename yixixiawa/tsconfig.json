@@ -1,32 +1,27 @@
 {
+  "extends": "@vue/tsconfig/tsconfig.dom.json",
   "compilerOptions": {
+    "target": "ES2020",
+    "module": "ES2020",
+    "moduleResolution": "bundler",
     "baseUrl": ".",
-    "types": [
-      "element-plus/global"
-    ],
+    "types": [],
     "paths": {
       "@/*": [
         "src/*"
       ]
-    }
+    },
+    "allowJs": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true
   },
-  //  报错主要原因没添加这个
   "include": [
     "src/**/*.ts",
-    "src/**/*.vue"
+    "src/**/*.vue",
+    "*.d.ts"
   ],
   "exclude": [
     "node_modules"
-  ],
-  //  报错主要原因没添加这个
-  "references": [
-    {
-      "path": "./tsconfig.app.json",
-      "composite": true
-    },
-    {
-      "path": "./tsconfig.node.json",
-      "composite": true
-    }
   ]
 }

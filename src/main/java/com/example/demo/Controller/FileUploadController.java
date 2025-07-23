@@ -33,7 +33,7 @@ public class FileUploadController {
 
     @Value("${file.base-url}")
     private String baseUrl;
-    
+
     @Value("${file.allowed-extensions}")
     private String allowedExtensions;
 
@@ -46,15 +46,15 @@ public class FileUploadController {
             // 验证文件类型
             String originalFilename = file.getOriginalFilename();
             String fileExtension = getFileExtension(originalFilename);
-            
+
             if (!isValidImageExtension(fileExtension)) {
-                return Result.of(ContentStatusCode.ERROR_NOT_PERMISSION, null);
+                return Result.of(ContentStatusCode.UNAUTHORIZED, null);
             }
 
             // 创建存储目录
             String dateFolder = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy/MM/dd"));
             Path uploadPath = Paths.get(uploadDir, dateFolder);
-            
+
             if (!Files.exists(uploadPath)) {
                 Files.createDirectories(uploadPath);
             }
@@ -62,27 +62,27 @@ public class FileUploadController {
             // 生成唯一文件名
             String newFilename = UUID.randomUUID().toString() + "." + fileExtension;
             Path filePath = uploadPath.resolve(newFilename);
-            
+
             // 保存文件
             Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
 
             // 动态生成文件URL
             String fileUrl = generateFileUrl(request, dateFolder, newFilename);
-            
+
             // 返回结果
             Map<String, String> result = new HashMap<>();
             result.put("url", fileUrl);
             result.put("filename", newFilename);
             result.put("originalFilename", originalFilename);
-            
+
             return Result.of(ContentStatusCode.SUCCESS, result);
-            
+
         } catch (IOException e) {
             e.printStackTrace();
-            return Result.of(ContentStatusCode.ERROR, null);
+            return Result.of(ContentStatusCode.INTERNAL_ERROR, null);
         }
     }
-    
+
     /**
      * 动态生成文件URL的方法
      */
@@ -91,14 +91,14 @@ public class FileUploadController {
         if (baseUrl != null && !baseUrl.isEmpty()) {
             return baseUrl + "/" + dateFolder + "/" + filename;
         }
-        
+
         // 方法2: 动态构建URL (基于当前请求)
         return ServletUriComponentsBuilder.fromRequestUri(request)
                 .replacePath(request.getContextPath() + "/files/" + dateFolder + "/" + filename)
                 .build()
                 .toUriString();
     }
-    
+
     /**
      * 获取文件扩展名
      */
@@ -112,7 +112,7 @@ public class FileUploadController {
         }
         return "";
     }
-    
+
     /**
      * 验证文件扩展名是否合法
      */

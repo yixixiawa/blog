@@ -50,7 +50,7 @@ public class TagController {
             return Result.of(GeneralStatusCode.UNAUTHORIZED);
         } catch (Exception e) {
             logger.error("获取标签时发生错误: {}", e.getMessage());
-            return Result.of(GeneralStatusCode.SYSTEM_ERROR);
+            return Result.of(GeneralStatusCode.INTERNAL_SERVER_ERROR);
         }
     }
 

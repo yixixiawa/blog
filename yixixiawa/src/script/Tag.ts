@@ -20,16 +20,31 @@ interface ArticleTagRequest {
 const TagService = {
   // 获取所有标签
   getAllTags() {
-    return apiClient.get('/tag').then(response => {
+    return apiClient.post('/getAllTag').then(response => {
       console.log("Raw tag response:", response);
       if (response.data && response.data.code === 200) {
-        return response.data.data || [];
+        const tags = response.data.data || [];
+        // 转换数据格式以匹配前端期望的格式
+        const formattedTags = tags.map((tag: any) => ({
+          tagId: tag.id || tag.tagId,
+          tagName: tag.name || tag.tagName,
+          tagAlias: tag.alias || tag.tagAlias,
+          color: tag.color || '#409EFF', // 默认颜色
+          description: tag.description,
+          createTime: tag.createTime,
+          updateTime: tag.updateTime,
+          isActive: tag.isActive !== false, // 默认为 true
+          icon: tag.icon,
+          displayOrder: tag.displayOrder
+        }));
+        console.log("Formatted tags:", formattedTags);
+        return formattedTags;
       } else {
         throw new Error(response.data?.message || "获取标签失败");
       }
     });
   },
-  
+
   // 获取指定ID的标签
   getTagById(id: number) {
     return apiClient.get(`/tag/${id}`).then(response => {
@@ -41,40 +56,73 @@ const TagService = {
       }
     });
   },
-  
+
   // 创建新标签
   createTag(tag: Partial<TagName>) {
     return apiClient.post('/tag', tag).then(response => {
+      console.log("Create tag response:", response);
+      // 统一使用200作为成功状态码
       if (response.data && response.data.code === 200) {
         return response.data.data;
       } else {
-        throw new Error(response.data?.message || "创建标签失败");
+        // 提取具体的错误信息
+        const errorMessage = response.data?.message ||
+          (response.data?.code === 207 ? "标签已存在" : "创建标签失败");
+        throw new Error(errorMessage);
       }
+    }).catch(error => {
+      console.error("Create tag error:", error);
+      // 如果是axios错误，提取响应中的错误信息
+      if (error.response && error.response.data) {
+        const errorMessage = error.response.data.message ||
+          (error.response.data.code === 207 ? "标签已存在" : "创建标签失败");
+        throw new Error(errorMessage);
+      }
+      // 如果是其他类型的错误，直接抛出
+      throw error;
     });
   },
-  
+
   // 更新标签
   updateTag(id: number, tag: Partial<TagName>) {
     return apiClient.put(`/tag/${id}`, tag).then(response => {
+      console.log("Update tag response:", response);
+      // 统一使用200作为成功状态码
       if (response.data && response.data.code === 200) {
         return response.data.data;
       } else {
-        throw new Error(response.data?.message || "更新标签失败");
+        // 提取具体的错误信息
+        const errorMessage = response.data?.message ||
+          (response.data?.code === 207 ? "标签已存在" : "更新标签失败");
+        throw new Error(errorMessage);
       }
+    }).catch(error => {
+      console.error("Update tag error:", error);
+      // 如果是axios错误，提取响应中的错误信息
+      if (error.response && error.response.data) {
+        const errorMessage = error.response.data.message ||
+          (error.response.data.code === 207 ? "标签已存在" : "更新标签失败");
+        throw new Error(errorMessage);
+      }
+      // 如果是其他类型的错误，直接抛出
+      throw error;
     });
   },
-  
+
   // 删除标签
   deleteTag(id: number) {
     return apiClient.delete(`/tag/${id}`).then(response => {
+      // 统一使用200作为成功状态码
       if (response.data && response.data.code === 200) {
         return true;
       } else {
-        throw new Error(response.data?.message || "删除标签失败");
+        const errorMessage = response.data?.message ||
+          (response.data?.code === 208 ? "标签正在使用中，无法删除" : "删除标签失败");
+        throw new Error(errorMessage);
       }
     });
   },
-  
+
   // 获取文章的标签
   getArticleTags(contentId: number) {
     return apiClient.get(`/tag/article/${contentId}`).then(response => {
@@ -85,7 +133,7 @@ const TagService = {
       }
     });
   },
-  
+
   // 更新文章的标签
   updateArticleTags(contentId: number, tagIds: number[]) {
     const request: ArticleTagRequest = { tagIds };

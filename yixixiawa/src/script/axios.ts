@@ -19,7 +19,7 @@ apiClient.interceptors.request.use(
     if (config.url === '/user/login' || config.url === '/user/register') {
       return config;
     }
-    
+
     const token = localStorage.getItem('auth_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -37,15 +37,14 @@ apiClient.interceptors.response.use(
     return response;
   },
   (error) => {
-    // 忽略登录相关请求的错误处理
-    const isAuthRequest = error.config && 
-      (error.config.url === '/user/login' || 
-       error.config.url === '/user/register');
-       
-    if (isAuthRequest) {
+    // 忽略登录相关请求和标签相关请求的错误处理，让具体的服务处理
+    const isAuthRequest = error.config && (error.config.url === '/user/login' || error.config.url === '/user/register');
+    const isTagRequest = error.config && error.config.url && error.config.url.includes('/tag');
+
+    if (isAuthRequest || isTagRequest) {
       return Promise.reject(error);
     }
-    
+
     if (error.response) {
       switch (error.response.status) {
         case 401:
