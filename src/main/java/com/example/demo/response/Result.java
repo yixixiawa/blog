@@ -51,28 +51,28 @@ public class Result<T> {
     public static <T> Result<T> error(int code, String message) {
         return new Result<>(code, message, null);
     }
-    
+
     /**
      * 使用通用状态码创建响应
      */
     public static <T> Result<T> of(GeneralStatusCode statusCode, T data) {
         return new Result<>(statusCode.getCode(), statusCode.getMessage(), data);
     }
-    
+
     /**
      * 使用通用状态码创建响应（无数据）
      */
     public static <T> Result<T> of(GeneralStatusCode statusCode) {
         return new Result<>(statusCode.getCode(), statusCode.getMessage(), null);
     }
-    
+
     /**
      * 使用登录状态码创建响应
      */
     public static <T> Result<T> of(UserStatusCode statusCode, T data) {
         return new Result<>(statusCode.getCode(), statusCode.getMessage(), data);
     }
-    
+
     /**
      * 使用登录状态码创建响应（无数据）
      */
@@ -80,22 +80,22 @@ public class Result<T> {
         return new Result<>(statusCode.getCode(), statusCode.getMessage(), null);
     }
 
-//    有data
+    // 有data
     public static <T> Result<T> of(ContentStatusCode CSC, T data) {
         return new Result<>(CSC.getCode(), CSC.getMessage(), data);
     }
 
-//    无data
+    // 无data
     public static <T> Result<T> of(ContentStatusCode CSC) {
         return new Result<>(CSC.getCode(), CSC.getMessage(), null);
     }
 
-// 无data
+    // 无data
     public static <T> Result<T> of(TagStatusCode CSC) {
         return new Result<>(CSC.getCode(), CSC.getMessage(), null);
     }
 
-//    有data
+    // 有data
     public static <T> Result<T> of(TagStatusCode CSC, T data) {
         return new Result<>(CSC.getCode(), CSC.getMessage(), data);
     }
@@ -104,7 +104,7 @@ public class Result<T> {
         // 现在所有成功状态码都统一为200，也可以兼容201(Created)
         return this.code == SUCCESS_CODE || this.code == 201;
     }
-    
+
     public Result(int code, String message, T data) {
         this.code = code;
         this.message = message;
