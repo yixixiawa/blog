@@ -7,7 +7,6 @@ import com.example.demo.response.Enum.ContentStatusCode;
 import com.example.demo.response.Result;
 import com.example.demo.Bean.Content;
 import com.example.demo.Bean.TagName;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -15,8 +14,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,9 +54,7 @@ public class FrontsideController {
     public Result getAllTag() {
         LambdaQueryWrapper<TagName> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.orderByAsc(TagName::getTagId);
-
         List<TagName> tagList = tagService.list(queryWrapper);
-
         if (tagList.isEmpty()) {
             return Result.of(ContentStatusCode.NOT_FOUND);
         }
@@ -70,16 +67,17 @@ public class FrontsideController {
             map.put("alias", tag.getTagAlias());
             tags.add(map);
         }
-
         return Result.of(ContentStatusCode.SUCCESS, tags);
     }
 
     @Tag(name = "获取标签", description = "获取标签")
     @PostMapping("/getTagNameContent")
-    @Operation(summary = "获取所有标签", description = "获取系统中所有的标签信息")
+    @Operation(summary = "获取标签对应名称", description = "获取标签对应名称")
     @SuppressWarnings("rawtypes")
-    public Result getTagNameContent() {
-        List<TagName> tags = tagService.list();
+    public Result getTagNameContent(@RequestParam String tagName) { // 添加参数接收
+        LambdaQueryWrapper<TagName> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(TagName::getTagName, tagName);
+        List<TagName> tags = tagService.list(queryWrapper);
         if (tags == null || tags.isEmpty()) {
             return Result.of(ContentStatusCode.NOT_FOUND);
         }

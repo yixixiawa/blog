@@ -46,7 +46,25 @@ apiClient.interceptors.response.use(
     }
 
     if (error.response) {
-      switch (error.response.status) {
+      const { status, data } = error.response;
+
+      // 检查是否是服务器内部错误，可能与Redis或数据库相关
+      if (status === 500 && data && data.message) {
+        if (data.message.toLowerCase().includes('redis') ||
+          data.message.toLowerCase().includes('connection') ||
+          data.message.includes('连接') ||
+          data.message.includes('缓存服务')) {
+          ElMessage.error('Redis服务连接异常，请联系管理员');
+          return Promise.reject(error);
+        } else if (data.message.toLowerCase().includes('database') ||
+          data.message.toLowerCase().includes('mysql') ||
+          data.message.includes('数据库')) {
+          ElMessage.error('数据库连接异常，请联系管理员');
+          return Promise.reject(error);
+        }
+      }
+
+      switch (status) {
         case 401:
           ElMessage.error('未授权，请重新登录');
           localStorage.removeItem('auth_token');
@@ -61,10 +79,16 @@ apiClient.interceptors.response.use(
           ElMessage.error('请求的资源不存在');
           break;
         case 500:
-          ElMessage.error('服务器错误，请稍后再试');
+          ElMessage.error('服务器内部错误，请稍后重试');
+          break;
+        case 502:
+          ElMessage.error('网关错误，服务暂时不可用');
+          break;
+        case 503:
+          ElMessage.error('服务暂时不可用，请稍后重试');
           break;
         default:
-          ElMessage.error(`请求错误: ${error.response.status}`);
+          ElMessage.error(`请求错误: ${status}`);
       }
     } else if (error.request) {
       ElMessage.error('无法连接到服务器，请检查网络连接');

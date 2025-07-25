@@ -61,7 +61,7 @@ onMounted(() => {
 })
 
 // 判断当前路由是否激活
-const isActive = (routeName) => {
+const isActive = (routeName: string) => {
   return router.currentRoute.value.path.includes(routeName)
 }
 
@@ -73,6 +73,7 @@ const form = ref({
   id: null,
   title: '',
   content: '',
+  briefIntroduction: '',
 })
 const formRef = ref()
 
@@ -92,7 +93,7 @@ const fetchArticles = async () => {
 }
 
 // 删除文章
-const handleDelete = async (row) => {
+const handleDelete = async (row: any) => {
   try {
     await ElMessageBox.confirm('确定要删除这篇文章吗？', '提示', {
       type: 'warning'
@@ -114,7 +115,7 @@ const handleDelete = async (row) => {
 const handleSubmit = async () => {
   if (!formRef.value) return
 
-  await formRef.value.validate(async (valid) => {
+  await formRef.value.validate(async (valid: boolean) => {
     if (valid) {
       try {
         const response = form.value.id
@@ -143,23 +144,23 @@ const handleLogout = async () => {
       cancelButtonText: '取消',
       type: 'warning'
     })
-    
+
     try {
       // 先在本地清除用户会话
       userStore.clearUserSession()
       // 清除动态路由
       removePrivateRoutes()
-      
+
       try {
         // 尝试调用后端登出接口，但不依赖其成功
         await user.logout()
       } catch (error) {
         console.error('登出API调用失败，但已在前端完成登出', error)
       }
-      
+
       // 显示成功消息
       ElMessage.success('退出登录成功')
-      
+
       // 跳转到登录页
       router.push('/login')
     } catch (error) {

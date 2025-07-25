@@ -16,7 +16,7 @@ export default defineConfig({
     }),
     Components({
       resolvers: [ElementPlusResolver({
-        importStyle: 'sass'
+        importStyle: false // 设为 false，因为我们手动导入了样式
       })],
       dts: true
     }),

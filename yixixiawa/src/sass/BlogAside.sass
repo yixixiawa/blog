@@ -1,6 +1,7 @@
 @use "variables" as *
 
-*
+// 更具体的重置，避免影响其他组件
+.blog-aside *
     padding: 0
 
 .blog-aside
@@ -54,9 +55,12 @@
 // 深度选择器样式
 :deep(.el-menu)
     background: transparent !important
+    padding: 0 !important
 
 :deep(.el-menu-item)
     background: transparent !important
+    padding: 0 !important
+    padding-left: 0px !important
 
 // 响应式设计
 @media screen and (max-width: 768px)

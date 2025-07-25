@@ -44,7 +44,71 @@ const UserService = {
       }
     } catch (error: any) {
       console.error('登录错误:', error);
-      const errorMsg = error.response?.data?.message || '登录失败，请检查网络连接';
+
+      // 详细的错误消息提取和分类
+      let errorMsg = '登录失败';
+
+      if (error.response) {
+        // 服务器返回了响应
+        const { status, data } = error.response;
+
+        if (data && data.message) {
+          errorMsg = data.message;
+
+          // 检查是否是Redis相关错误
+          if (data.message.toLowerCase().includes('redis') ||
+            data.message.toLowerCase().includes('connection') ||
+            data.message.includes('连接') ||
+            data.message.includes('缓存服务')) {
+            errorMsg = '服务暂时不可用，请联系管理员检查Redis服务器状态';
+          }
+          // 检查是否是数据库相关错误
+          else if (data.message.toLowerCase().includes('database') ||
+            data.message.toLowerCase().includes('mysql') ||
+            data.message.includes('数据库')) {
+            errorMsg = '数据库连接异常，请稍后重试或联系管理员';
+          }
+          // 检查用户名密码错误
+          else if (data.message.includes('用户名') || data.message.includes('密码') ||
+            data.message.toLowerCase().includes('username') ||
+            data.message.toLowerCase().includes('password') ||
+            data.message.toLowerCase().includes('invalid credentials')) {
+            errorMsg = '用户名或密码错误，请检查后重试';
+          }
+        } else {
+          // 根据HTTP状态码提供更准确的错误信息
+          switch (status) {
+            case 400:
+              errorMsg = '请求参数错误，请检查用户名和密码格式';
+              break;
+            case 401:
+              errorMsg = '用户名或密码错误';
+              break;
+            case 403:
+              errorMsg = '账户被禁用，请联系管理员';
+              break;
+            case 500:
+              errorMsg = '服务器内部错误，可能是Redis或数据库连接问题';
+              break;
+            case 502:
+            case 503:
+              errorMsg = '服务暂时不可用，请稍后重试';
+              break;
+            default:
+              errorMsg = `登录失败 (错误代码: ${status})`;
+          }
+        }
+      } else if (error.request) {
+        // 请求发出但没有收到响应
+        errorMsg = '无法连接到服务器，请检查网络连接';
+      } else if (error.code === 'ECONNABORTED') {
+        // 请求超时
+        errorMsg = '请求超时，请检查网络连接或稍后重试';
+      } else if (error.message) {
+        // 其他错误
+        errorMsg = `登录失败: ${error.message}`;
+      }
+
       ElMessage.error(errorMsg);
       throw error;
     }
@@ -55,7 +119,8 @@ const UserService = {
     try {
       const response = await apiClient.post('/user/register', credentials);
 
-      if (response.data && response.data.code === 200 && response.data.data) {
+      // 注册成功状态码是201(Created)
+      if (response.data && response.data.code === 201 && response.data.data) {
         const { token, user } = response.data.data;
 
         // 保存token和用户信息
@@ -74,7 +139,69 @@ const UserService = {
       }
     } catch (error: any) {
       console.error('注册错误:', error);
-      const errorMsg = error.response?.data?.message || '注册失败，请检查网络连接';
+
+      // 详细的错误消息提取和分类
+      let errorMsg = '注册失败';
+
+      if (error.response) {
+        // 服务器返回了响应
+        const { status, data } = error.response;
+
+        if (data && data.message) {
+          errorMsg = data.message;
+
+          // 检查是否是Redis相关错误
+          if (data.message.toLowerCase().includes('redis') ||
+            data.message.toLowerCase().includes('connection') ||
+            data.message.includes('连接') ||
+            data.message.includes('缓存服务')) {
+            errorMsg = '服务暂时不可用，请联系管理员检查Redis服务器状态';
+          }
+          // 检查是否是数据库相关错误
+          else if (data.message.toLowerCase().includes('database') ||
+            data.message.toLowerCase().includes('mysql') ||
+            data.message.includes('数据库')) {
+            errorMsg = '数据库连接异常，请稍后重试或联系管理员';
+          }
+          // 检查用户已存在错误
+          else if (data.message.includes('已存在') || data.message.includes('already exists') ||
+            data.message.toLowerCase().includes('duplicate')) {
+            errorMsg = '用户名或邮箱已被注册，请使用其他用户名或邮箱';
+          }
+        } else {
+          // 根据HTTP状态码提供更准确的错误信息
+          switch (status) {
+            case 400:
+              errorMsg = '请求参数错误，请检查注册信息格式';
+              break;
+            case 409:
+              errorMsg = '用户名或邮箱已被注册';
+              break;
+            case 422:
+              errorMsg = '注册信息格式不正确，请检查邮箱格式和密码长度';
+              break;
+            case 500:
+              errorMsg = '服务器内部错误，可能是Redis或数据库连接问题';
+              break;
+            case 502:
+            case 503:
+              errorMsg = '服务暂时不可用，请稍后重试';
+              break;
+            default:
+              errorMsg = `注册失败 (错误代码: ${status})`;
+          }
+        }
+      } else if (error.request) {
+        // 请求发出但没有收到响应
+        errorMsg = '无法连接到服务器，请检查网络连接';
+      } else if (error.code === 'ECONNABORTED') {
+        // 请求超时
+        errorMsg = '请求超时，请检查网络连接或稍后重试';
+      } else if (error.message) {
+        // 其他错误
+        errorMsg = `注册失败: ${error.message}`;
+      }
+
       ElMessage.error(errorMsg);
       throw error;
     }

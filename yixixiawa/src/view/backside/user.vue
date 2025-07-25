@@ -164,10 +164,10 @@ const registerRules = reactive<FormRules>({
 });
 
 // 标签页切换处理
-const handleTabChange = (tabName: string) => {
-  activeTab.value = tabName;
+const handleTabChange = (tabName: string | number) => {
+  activeTab.value = String(tabName);
   // 切换标签页时清空表单
-  if (tabName === 'login') {
+  if (String(tabName) === 'login') {
     loginForm.username = '';
     loginForm.password = '';
   } else {
@@ -197,7 +197,15 @@ const login = async () => {
         router.push('/backside');
       } catch (error: any) {
         console.error('登录失败:', error);
-        // 错误处理已经在user服务中完成
+        // 错误处理已经在user服务中完成，这里可以进行额外的UI处理
+        // 例如：清空密码字段，聚焦到用户名字段等
+        loginForm.password = '';
+        setTimeout(() => {
+          const usernameInput = document.querySelector('input[placeholder="请输入用户名"]');
+          if (usernameInput) {
+            (usernameInput as HTMLInputElement).focus();
+          }
+        }, 100);
       } finally {
         loginLoading.value = false;
       }
@@ -226,6 +234,17 @@ const register = async () => {
         router.push('/backside');
       } catch (error: any) {
         console.error('注册失败:', error);
+        // 错误处理已经在user服务中完成，这里进行额外的UI处理
+        // 如果是用户名或邮箱重复，清空相关字段
+        if (error.response && error.response.data && error.response.data.message) {
+          const errorMsg = error.response.data.message.toLowerCase();
+          if (errorMsg.includes('username') || errorMsg.includes('用户名')) {
+            registerForm.username = '';
+          }
+          if (errorMsg.includes('email') || errorMsg.includes('邮箱')) {
+            registerForm.email = '';
+          }
+        }
       } finally {
         registerLoading.value = false;
       }
