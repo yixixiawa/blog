@@ -93,14 +93,8 @@ const currentTagInfo = computed((): Tag | null => {
 });
 
 const filteredContent = computed((): Article[] => {
-    if (selectedTag.value === 'all') {
-        return content.value;
-    }
-
-    const tagId = parseInt(selectedTag.value);
-    return content.value.filter((article: Article) =>
-        article.tags && article.tags.some((tag: Tag) => tag.tagId === tagId)
-    );
+    // 现在直接返回content，因为数据已经在后端过滤了
+    return content.value;
 });
 
 // 方法
@@ -117,6 +111,27 @@ async function getContentData(): Promise<void> {
             content.value = [];
         }
     } catch (err) {
+        console.error('获取文章数据失败:', err);
+        error.value = '获取文章数据失败';
+    } finally {
+        loading.value = false;
+    }
+}
+
+async function getContentByTag(tagId: number): Promise<void> {
+    try {
+        loading.value = true;
+        error.value = '';
+        const res = await ContentItem.getArticlesByTag(tagId);
+        if (res && res.code === 200 && Array.isArray(res.data)) {
+            content.value = res.data;
+        } else if (res && Array.isArray(res.data)) {
+            content.value = res.data;
+        } else {
+            content.value = [];
+        }
+    } catch (err) {
+        console.error(`获取标签${tagId}的文章失败:`, err);
         error.value = '获取文章数据失败';
     } finally {
         loading.value = false;
@@ -125,18 +140,45 @@ async function getContentData(): Promise<void> {
 
 async function getTagData(): Promise<void> {
     try {
-        const res = await TagService.getAllTags();
-        tags.value = res || [];
+        // 直接使用TagService获取标签数据
+        const tags_data = await TagService.getAllTags();
+        tags.value = tags_data || [];
     } catch (err) {
+        console.error('获取标签数据失败:', err);
         error.value = '获取标签数据失败';
+        tags.value = [];
     }
 }
 
-function handleTagSelect(tagId: string): void {
+async function handleTagSelect(tagId: string): Promise<void> {
     selectedTag.value = tagId;
+
+    // 如果选择所有文章，重新获取全部文章数据
+    if (tagId === 'all') {
+        await getContentData();
+    } else {
+        // 否则获取特定标签下的文章
+        const numericTagId = parseInt(tagId);
+        if (!isNaN(numericTagId)) {
+            await getContentByTag(numericTagId);
+        }
+    }
 }
 
 function getTagArticleCount(tagId: number): number {
+    // 如果当前选中的是所有文章，可以直接过滤计算
+    if (selectedTag.value === 'all') {
+        return content.value.filter((article: Article) =>
+            article.tags && article.tags.some((tag: Tag) => tag.tagId === tagId)
+        ).length;
+    }
+
+    // 如果选中的是特定标签，且就是当前标签，返回当前内容长度
+    if (selectedTag.value === tagId.toString()) {
+        return content.value.length;
+    }
+
+    // 其他情况需要重新计算（这种情况下数据可能不完整）
     return content.value.filter((article: Article) =>
         article.tags && article.tags.some((tag: Tag) => tag.tagId === tagId)
     ).length;
@@ -144,13 +186,19 @@ function getTagArticleCount(tagId: number): number {
 
 // 生命周期钩子
 onMounted(async () => {
-    await Promise.all([
-        getContentData(),
-        getTagData()
-    ]);
+    try {
+        // 并行获取文章和标签数据
+        await Promise.all([
+            getContentData(),
+            getTagData()
+        ]);
+    } catch (err) {
+        console.error('初始化数据失败:', err);
+        error.value = '初始化数据失败，请刷新页面重试';
+    }
 });
 </script>
 
-<style lang="sass">
+<style lang="sass" scoped>
 @use "@/sass/Home.sass"
 </style>

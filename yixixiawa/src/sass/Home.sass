@@ -3,9 +3,12 @@
 // 主题背景样式（从AppHeader.sass移植）
 .light, .dark
     min-height: 100vh
+    width: 100%
     background-position: center center
     background-size: cover
     transition: all 0.5s
+    margin: 0
+    padding: 0
     a
         text-decoration: none
         color: inherit
@@ -27,13 +30,16 @@
 .el-tabs__content
     height: 100%
 
-// Add header style to remove bottom margin
-header .el-header
+.el-header
     margin-bottom: 0 !important
     width: 100% !important
+    margin: 0
+    padding: 20px !important
+    height: auto !important
 
 .home-container
     min-height: 100vh
+    width: 100%
     // Match header background color
     background: rgba(255, 255, 255, 0.1)
     backdrop-filter: blur(10px)
@@ -131,6 +137,20 @@ header .el-header
         transform: rotate(0deg)
     100%
         transform: rotate(360deg)
+
+:deep(.el-container)
+    width: 100% !important
+
+:deep(.el-header)
+    width: 100% !important
+    padding: 0 !important
+    margin: 0 !important
+
+:deep(.el-main)
+    width: 100% !important
+
+:deep(.el-aside)
+    width: 220px !important
 
 :deep(.el-card)
     border-radius: 12px

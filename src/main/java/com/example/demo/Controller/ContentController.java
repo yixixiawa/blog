@@ -25,7 +25,6 @@ import java.util.Map;
 @RestController
 @RequestMapping("/content")
 @Tag(name = "文章管理", description = "文章相关的CRUD操作接口")
-@SecurityRequirement(name = "bearerAuth")
 public class ContentController {
 
     private static final Logger logger = LoggerFactory.getLogger(ContentController.class);
@@ -72,6 +71,7 @@ public class ContentController {
 
     @PostMapping
     @Operation(summary = "添加文章", description = "添加新文章")
+    @SecurityRequirement(name = "bearerAuth")
     public Result<Content> createContent(@RequestBody Map<String, Object> requestBody) {
         try {
             // 输入验证
@@ -112,6 +112,7 @@ public class ContentController {
 
     @PutMapping("/{id}")
     @Operation(summary = "更新文章", description = "更新现有文章")
+    @SecurityRequirement(name = "bearerAuth")
     public Result<Content> updateContent(@PathVariable Long id, @RequestBody Map<String, Object> requestBody) {
         try {
             // 检查文章是否存在
@@ -154,6 +155,7 @@ public class ContentController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "删除文章", description = "删除指定ID的文章")
+    @SecurityRequirement(name = "bearerAuth")
     public Result<Boolean> deleteContent(@PathVariable Long id) {
         try {
             // 检查文章是否存在
@@ -207,6 +209,7 @@ public class ContentController {
 
     @PostMapping("/{id}/tags")
     @Operation(summary = "更新文章标签", description = "更新指定文章的标签关联")
+    @SecurityRequirement(name = "bearerAuth")
     public Result<Boolean> updateContentTags(@PathVariable Long id, @RequestBody Map<String, List<Integer>> request) {
         try {
             Content content = contentService.getById(id);

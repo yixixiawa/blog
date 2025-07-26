@@ -101,30 +101,25 @@ const getDetailData = async () => {
   }
 
   try {
-    // 假设ContentItem有一个getContentDetail方法，如果没有，可以使用getContentItem后过滤
-    const response = await ContentItem.getArticlesWithoutToken()
-    console.log('Detail API Response:', response)
-    if (response && response.data) {
-      let items: any[] = []
-      // 处理可能的不同响应格式
-      if (Array.isArray(response.data)) {
-        items = response.data
-      } else if (response.data.data && Array.isArray(response.data.data)) {
-        items = response.data.data
-      } else if (typeof response.data === 'object') {
-        items = [response.data]
-      }
+    const articleId = parseInt(id as string)
+    if (isNaN(articleId)) {
+      error.value = '无效的内容ID'
+      loading.value = false
+      return
+    }
 
-      // 根据ID查找对应内容
-      const found = items.find((item: any) => item.id == id)
-      if (found) {
-        detailData.value = found
-        console.log('Detail data loaded:', detailData.value)
-      } else {
-        error.value = '未找到对应内容'
-      }
+    // 使用新的根据ID获取文章的接口
+    const response = await ContentItem.getArticleByIdWithoutToken(articleId)
+    console.log('Detail API Response:', response)
+
+    if (response && response.code === 200 && response.data) {
+      detailData.value = response.data
+      console.log('Detail data loaded:', detailData.value)
+    } else if (response && response.data) {
+      detailData.value = response.data
+      console.log('Detail data loaded:', detailData.value)
     } else {
-      error.value = '获取数据格式不正确'
+      error.value = '未找到对应内容'
     }
   } catch (err) {
     console.error('获取详情失败:', err)

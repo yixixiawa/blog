@@ -18,17 +18,17 @@ interface ArticleTagRequest {
 }
 
 const TagService = {
-  // 获取所有标签
+  // 获取所有标签 - 统一使用TagController的接口
   getAllTags() {
-    return apiClient.post('/getAllTag').then(response => {
+    return apiClient.get('/tag').then(response => {
       console.log("Raw tag response:", response);
       if (response.data && response.data.code === 200) {
         const tags = response.data.data || [];
         // 转换数据格式以匹配前端期望的格式
         const formattedTags = tags.map((tag: any) => ({
-          tagId: tag.id || tag.tagId,
-          tagName: tag.name || tag.tagName,
-          tagAlias: tag.alias || tag.tagAlias,
+          tagId: tag.tagId || tag.id,
+          tagName: tag.tagName || tag.name,
+          tagAlias: tag.tagAlias || tag.alias,
           color: tag.color || '#409EFF', // 默认颜色
           description: tag.description,
           createTime: tag.createTime,
@@ -42,6 +42,9 @@ const TagService = {
       } else {
         throw new Error(response.data?.message || "获取标签失败");
       }
+    }).catch(error => {
+      console.error("Get tags error:", error);
+      throw error;
     });
   },
 
@@ -123,7 +126,19 @@ const TagService = {
     });
   },
 
-  // 获取文章的标签
+  // 获取标签下的所有内容
+  getContentsByTagId(tagId: number) {
+    return apiClient.get(`/tag/${tagId}/contents`).then(response => {
+      console.log("Tag contents response:", response);
+      if (response.data && response.data.code === 200) {
+        return response.data.data || [];
+      } else {
+        throw new Error(response.data?.message || "获取标签内容失败");
+      }
+    });
+  },
+
+  // 获取文章的标签 - 保持原有接口
   getArticleTags(contentId: number) {
     return apiClient.get(`/tag/article/${contentId}`).then(response => {
       if (response.data && response.data.code === 200) {
@@ -134,7 +149,7 @@ const TagService = {
     });
   },
 
-  // 更新文章的标签
+  // 更新文章的标签 - 保持原有接口
   updateArticleTags(contentId: number, tagIds: number[]) {
     const request: ArticleTagRequest = { tagIds };
     return apiClient.post(`/tag/article/${contentId}`, request).then(response => {

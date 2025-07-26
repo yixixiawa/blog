@@ -25,7 +25,6 @@ import java.util.Map;
 @RestController
 @RequestMapping("/tag")
 @Tag(name = "标签管理", description = "标签相关接口")
-@SecurityRequirement(name = "bearerAuth")
 public class TagController {
     private static final Logger logger = LoggerFactory.getLogger(TagController.class);
 
@@ -70,6 +69,7 @@ public class TagController {
 
     @PostMapping
     @Operation(summary = "创建标签", description = "创建新标签")
+    @SecurityRequirement(name = "bearerAuth")
     public Result<TagName> createTag(@RequestBody TagName tag) {
         try {
             // 输入验证

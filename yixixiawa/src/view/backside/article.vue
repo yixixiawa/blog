@@ -280,7 +280,8 @@ const fetchTags = async () => {
   try {
     if (!checkAuth()) return
 
-    const response = await axios.get('/api/tag')
+    // 使用后台管理专用的标签接口
+    const response = await axios.get('/backside/getAllTag')
     if (response.data && response.data.code === 200 && response.data.data) {
       availableTags.value = response.data.data
     } else {
@@ -331,7 +332,7 @@ const deleteTag = async (tag) => {
       type: 'warning'
     })
 
-    const response = await axios.delete(`/api/tag/${tag.tagId}`)
+    const response = await axios.delete(`/tag/${tag.tagId}`)
     if (response.data && response.data.code === 200) {
       ElMessage.success('删除标签成功')
       fetchTags()
@@ -355,7 +356,7 @@ const saveTag = async () => {
       if (!valid) return
 
       const isUpdate = tagForm.value.id !== null
-      const url = isUpdate ? `/api/tag/${tagForm.value.id}` : '/api/tag'
+      const url = isUpdate ? `/tag/${tagForm.value.id}` : '/tag'
       const method = isUpdate ? 'put' : 'post'
 
       const requestData = {
@@ -392,7 +393,7 @@ const fetchArticleTags = async (articleId) => {
   if (!articleId) return
 
   try {
-    const response = await axios.get(`/api/tag/article/${articleId}`)
+    const response = await axios.get(`/tag/article/${articleId}`)
     if (response.data && response.data.code === 200) {
       // 提取标签ID列表
       form.value.tagIds = response.data.data.map(tag => tag.tagId)

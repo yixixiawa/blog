@@ -52,6 +52,6 @@ const handleGoBack = () => {
 }
 </script>
 
-<style lang="sass" scoped>
+<style lang="sass">
 @use "@/sass/BlogHeader.sass"
 </style>
