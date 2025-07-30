@@ -124,7 +124,7 @@ import { Picture, InfoFilled } from '@element-plus/icons-vue'
 const router = useRouter()
 const theme = ref('light')
 
-const articles = ref([])
+const articles = ref<any[]>([])
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const form = ref({
@@ -154,7 +154,7 @@ const rules = {
 const submitting = ref(false)
 
 // 处理Tab键，插入制表符而不是切换焦点
-const handleTabKey = (e) => {
+const handleTabKey = (e: any) => {
   e.preventDefault() // 阻止默认行为（焦点切换）
 
   const textarea = e.target
@@ -264,7 +264,7 @@ const findArticlesInResponse = (data: any): any[] => {
 }
 
 // 标签相关
-const availableTags = ref([])
+const availableTags = ref<any[]>([])
 const tagDialogVisible = ref(false)
 const tagFormVisible = ref(false)
 const tagForm = ref({
@@ -289,7 +289,9 @@ const fetchTags = async () => {
     console.error('Error fetching tags:', error)
     ElMessage.error('获取标签列表失败')
   }
-}// 打开标签管理对话框
+}
+
+// 打开标签管理对话框
 const openTagManager = () => {
   tagDialogVisible.value = true
   fetchTags()
@@ -308,7 +310,7 @@ const openTagForm = () => {
 }
 
 // 编辑标签
-const editTag = (tag) => {
+const editTag = (tag: any) => {
   tagForm.value = {
     id: tag.tagId,
     tagName: tag.tagName,
@@ -320,7 +322,7 @@ const editTag = (tag) => {
 }
 
 // 删除标签
-const deleteTag = async (tag) => {
+const deleteTag = async (tag: any) => {
   try {
     await ElMessageBox.confirm(`确定要删除标签 "${tag.tagName}" 吗？`, '提示', {
       confirmButtonText: '确定',
@@ -328,13 +330,9 @@ const deleteTag = async (tag) => {
       type: 'warning'
     })
 
-    const response = await axios.delete(`/tag/${tag.tagId}`)
-    if (response.data && response.data.code === 200) {
-      ElMessage.success('删除标签成功')
-      fetchTags()
-    } else {
-      ElMessage.error(response.data?.message || '删除标签失败')
-    }
+    await TagService.deleteTag(tag.tagId)
+    ElMessage.success('删除标签成功')
+    fetchTags()
   } catch (error) {
     if (error !== 'cancel') {
       console.error('Delete tag error:', error)
@@ -348,15 +346,12 @@ const saveTag = async () => {
   try {
     if (!tagFormRef.value) return
 
-    await tagFormRef.value.validate(async (valid) => {
+    await tagFormRef.value.validate(async (valid: any) => {
       if (!valid) return
 
       const isUpdate = tagForm.value.id !== null
-      const url = isUpdate ? `/tag/${tagForm.value.id}` : '/tag'
-      const method = isUpdate ? 'put' : 'post'
 
       const requestData = {
-        tagId: tagForm.value.id,
         tagName: tagForm.value.tagName,
         tagAlias: tagForm.value.tagAlias,
         description: tagForm.value.description,
@@ -365,18 +360,15 @@ const saveTag = async () => {
       }
 
       if (isUpdate) {
-        requestData.tagId = tagForm.value.id
-      }
-
-      const response = await axios[method](url, requestData)
-
-      if (response.data && response.data.code === 200) {
-        ElMessage.success(isUpdate ? '更新标签成功' : '创建标签成功')
-        tagFormVisible.value = false
-        fetchTags()
+        await TagService.updateTag(tagForm.value.id!, requestData)
+        ElMessage.success('更新标签成功')
       } else {
-        ElMessage.error(response.data?.message || (isUpdate ? '更新标签失败' : '创建标签失败'))
+        await TagService.createTag(requestData)
+        ElMessage.success('创建标签成功')
       }
+
+      tagFormVisible.value = false
+      fetchTags()
     })
   } catch (error) {
     console.error('Save tag error:', error)
@@ -385,22 +377,20 @@ const saveTag = async () => {
 }
 
 // 获取文章标签
-const fetchArticleTags = async (articleId) => {
+const fetchArticleTags = async (articleId: any) => {
   if (!articleId) return
 
   try {
-    const response = await axios.get(`/tag/article/${articleId}`)
-    if (response.data && response.data.code === 200) {
-      // 提取标签ID列表
-      form.value.tagIds = response.data.data.map(tag => tag.tagId)
-    }
+    // 使用 TagService 获取文章标签
+    const tags = await TagService.getArticleTags(articleId)
+    form.value.tagIds = tags.map((tag: any) => tag.tagId)
   } catch (error) {
     console.error('Error fetching article tags:', error)
   }
 }
 
 // 修改文章编辑方法
-const editArticle = async (row) => {
+const editArticle = async (row: any) => {
   dialogTitle.value = '编辑文章'
   form.value = {
     ...row,
@@ -433,7 +423,7 @@ const handleSubmit = async () => {
   if (!formRef.value) return
   if (!checkAuth()) return
 
-  await formRef.value.validate(async (valid) => {
+  await formRef.value.validate(async (valid: any) => {
     if (valid) {
       try {
         submitting.value = true
@@ -484,7 +474,7 @@ const handleSubmit = async () => {
 }
 
 // 删除文章
-const handleDelete = async (row) => {
+const handleDelete = async (row: any) => {
   try {
     // 删除前确认对话框
     await ElMessageBox.confirm(
