@@ -116,6 +116,7 @@
 import { ref, onMounted, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import content from '@/script/content'
+import TagService from '@/script/Tag'
 import axios from 'axios'
 import { useRouter } from 'vue-router'
 import { Picture, InfoFilled } from '@element-plus/icons-vue'
@@ -280,20 +281,15 @@ const fetchTags = async () => {
   try {
     if (!checkAuth()) return
 
-    // 使用后台管理专用的标签接口
-    const response = await axios.get('/backside/getAllTag')
-    if (response.data && response.data.code === 200 && response.data.data) {
-      availableTags.value = response.data.data
-    } else {
-      console.warn('Failed to fetch tags:', response.data)
-    }
+    // 使用 TagService 获取所有标签
+    const tagList = await TagService.getAllTags()
+    availableTags.value = tagList
+    console.log('Available tags loaded:', availableTags.value)
   } catch (error) {
     console.error('Error fetching tags:', error)
     ElMessage.error('获取标签列表失败')
   }
-}
-
-// 打开标签管理对话框
+}// 打开标签管理对话框
 const openTagManager = () => {
   tagDialogVisible.value = true
   fetchTags()
@@ -582,50 +578,4 @@ onMounted(() => {
 
 <style lang="sass">
 @use '@/sass/article.sass'
-
-.tag-option
-  display: flex
-  align-items: center
-  justify-content: space-between
-  
-  .tag-alias
-    color: #909399
-    font-size: 12px
-    margin-left: 5px
-
-.tag-note
-  display: flex
-  align-items: center
-  font-size: 12px
-  color: #909399
-  margin-top: 5px
-  
-  .el-icon
-    margin-right: 5px
-    
-.tag-manager
-  .tag-list
-    margin-bottom: 20px
-    
-  .tag-form
-    display: flex
-    justify-content: flex-end
-    
-.color-preview
-  width: 20px
-  height: 20px
-  border-radius: 4px
-  display: inline-block
-  
-.tag-select-dropdown-dark
-  background-color: #303133
-  
-  .el-select-dropdown__item
-    color: #fff
-    
-    &.selected
-      color: #409eff
-      
-    &:hover
-      background-color: #363738
 </style>
