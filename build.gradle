@@ -66,6 +66,7 @@ dependencies {
 // Enable -parameters compiler flag to ensure Spring Boot 3 can handle parameter names correctly
 tasks.withType(JavaCompile).configureEach {
 	options.compilerArgs << '-parameters'
+	options.encoding = "UTF-8"
 }
 
 tasks.named('test') {
