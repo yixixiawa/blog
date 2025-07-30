@@ -106,6 +106,7 @@ public class TagController {
 
     @PutMapping("/{id}")
     @Operation(summary = "更新标签", description = "更新标签信息")
+    @SecurityRequirement(name = "bearerAuth")
     public Result<TagName> updateTag(@PathVariable Integer id, @RequestBody TagName tag) {
         try {
             // 输入验证
@@ -145,6 +146,7 @@ public class TagController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "删除标签", description = "删除指定ID的标签")
+    @SecurityRequirement(name = "bearerAuth")
     public Result<Boolean> deleteTag(@PathVariable Integer id) {
         try {
             // 检查标签是否存在
@@ -211,6 +213,7 @@ public class TagController {
 
     @PostMapping("/article/{contentId}")
     @Operation(summary = "更新文章标签", description = "更新指定文章的标签关联")
+    @SecurityRequirement(name = "bearerAuth")
     public Result<Boolean> updateArticleTags(
             @PathVariable Long contentId,
             @RequestBody Map<String, List<Integer>> request) {

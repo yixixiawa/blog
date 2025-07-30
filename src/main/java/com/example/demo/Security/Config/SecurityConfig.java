@@ -31,24 +31,30 @@ public class SecurityConfig {
             "/v3/api-docs/**",
             "/swagger-ui/**",
             "/swagger-ui.html",
-            
+
             // 用户认证相关
             "/user/login",
             "/user/register",
             "/user/logout",
-            
+
             // 文件上传
             "/upload/**",
             "/files/**",
-            
-            // 前端数据接口
-            "/getdata",
-            "/getAllTag",
-            "/getTagNameContent",
-            
+
             // 评论相关 - 公开接口
             "/comment/list/**",
-            "/comment/count/**"
+            "/comment/count/**",
+
+            // 文章内容 - 公开读取接口（前台展示需要）
+            "/content",
+            "/content/{id:[\\d+]}",
+            "/content/{id:[\\d+]}/tags",
+
+            // 标签相关 - 公开读取接口（前台展示需要）
+            "/tag",
+            "/tag/{id:[\\d+]}",
+            "/tag/article/{contentId:[\\d+]}",
+            "/tag/{tagId:[\\d+]}/contents"
     };
 
     @Bean
@@ -71,11 +77,12 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(Arrays.asList("*")); // 允许所有来源
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
-        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Requested-With", "Accept", "Origin"));
+        configuration.setAllowedHeaders(
+                Arrays.asList("Authorization", "Content-Type", "X-Requested-With", "Accept", "Origin"));
         configuration.setExposedHeaders(Arrays.asList("Authorization")); // 允许前端访问这些响应头
         configuration.setAllowCredentials(false); // 保持为false，因为我们设置了允许所有来源
         configuration.setMaxAge(3600L);
-        
+
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
