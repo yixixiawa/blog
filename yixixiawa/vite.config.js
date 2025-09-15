@@ -18,6 +18,9 @@ export default defineConfig({
     server: {
         host: '0.0.0.0',
         port: 23357,
+        allowedHosts: ['.yixixiawa.com', 'localhost'],
+        open: true,
+        cors: true,
         proxy: {
             '/api': {
                 target: 'http://127.0.0.1:8080',
