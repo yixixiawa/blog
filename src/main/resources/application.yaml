@@ -3,182 +3,174 @@
 # ==========================================
 spring:
   application:
-    name: ${APP_NAME:blog-application}
+    name: ${APP_NAME}
   profiles:
-    active: ${SPRING_PROFILES_ACTIVE:dev}
+    active: ${SPRING_PROFILES_ACTIVE}
   
   # 数据源配置
   datasource:
-    url: ${DB_URL:jdbc:mysql://localhost:3306/blog}
-    username: ${DB_USERNAME:yixixiawa}
-    password: ${DB_PASSWORD:2936342359TAIxiu}
-    driver-class-name: ${DB_DRIVER:com.mysql.cj.jdbc.Driver}
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: ${DB_DRIVER}
     hikari:
-      maximum-pool-size: ${DB_POOL_MAX_SIZE:10}
-      minimum-idle: ${DB_POOL_MIN_IDLE:2}
-      connection-timeout: ${DB_CONNECTION_TIMEOUT:30000}
-      idle-timeout: ${DB_IDLE_TIMEOUT:600000}
-      max-lifetime: ${DB_MAX_LIFETIME:1800000}
+      maximum-pool-size: ${DB_POOL_MAX_SIZE}
+      minimum-idle: ${DB_POOL_MIN_IDLE}
+      connection-timeout: ${DB_CONNECTION_TIMEOUT}
+      idle-timeout: ${DB_IDLE_TIMEOUT}
+      max-lifetime: ${DB_MAX_LIFETIME}
   
   # Redis配置
   data:
     redis:
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
-      database: ${REDIS_DATABASE:0}
-      timeout: ${REDIS_TIMEOUT:10000}
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+      database: ${REDIS_DATABASE}
+      timeout: ${REDIS_TIMEOUT}
       lettuce:
         pool:
-          max-active: ${REDIS_POOL_MAX_ACTIVE:10}
-          max-idle: ${REDIS_POOL_MAX_IDLE:10}
-          min-idle: ${REDIS_POOL_MIN_IDLE:2}
+          max-active: ${REDIS_POOL_MAX_ACTIVE}
+          max-idle: ${REDIS_POOL_MAX_IDLE}
+          min-idle: ${REDIS_POOL_MIN_IDLE}
   
   # JPA/Hibernate配置
   jpa:
-    database-platform: ${JPA_DATABASE_PLATFORM:org.hibernate.dialect.MySQL8Dialect}
-    show-sql: ${JPA_SHOW_SQL:false}
+    database-platform: ${JPA_DATABASE_PLATFORM}
+    show-sql: ${JPA_SHOW_SQL}
     hibernate:
-      ddl-auto: ${JPA_DDL_AUTO:update}
+      ddl-auto: ${JPA_DDL_AUTO}
       naming:
-        physical-strategy: ${JPA_NAMING_STRATEGY:org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl}
+        physical-strategy: ${JPA_NAMING_STRATEGY}
     properties:
       hibernate:
-        format_sql: ${JPA_FORMAT_SQL:true}
-        use_sql_comments: ${JPA_USE_SQL_COMMENTS:true}
+        format_sql: ${JPA_FORMAT_SQL}
+        use_sql_comments: ${JPA_USE_SQL_COMMENTS}
   
   # 文件上传配置
   servlet:
     multipart:
-      enabled: ${MULTIPART_ENABLED:true}
-      max-file-size: ${UPLOAD_MAX_FILE_SIZE:10MB}
-      max-request-size: ${UPLOAD_MAX_REQUEST_SIZE:10MB}
-      location: ${UPLOAD_TEMP_LOCATION:./temp}
+      enabled: ${MULTIPART_ENABLED}
+      max-file-size: ${UPLOAD_MAX_FILE_SIZE}
+      max-request-size: ${UPLOAD_MAX_REQUEST_SIZE}
+      location: ${UPLOAD_TEMP_LOCATION}
   
   # 安全配置
   security:
     user:
-      name: ${SECURITY_USER_NAME:admin}
-      password: ${SECURITY_USER_PASSWORD:admin123}
-      roles: ${SECURITY_USER_ROLES:ADMIN}
+      name: ${SECURITY_USER_NAME}
+      password: ${SECURITY_USER_PASSWORD}
+      roles: ${SECURITY_USER_ROLES}
   
   # 其他配置
   main:
-    allow-bean-definition-overriding: ${ALLOW_BEAN_OVERRIDE:true}
+    allow-bean-definition-overriding: ${ALLOW_BEAN_OVERRIDE}
 
 # ==========================================
 # 服务器配置
 # ==========================================
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${SERVER_PORT}
   servlet:
-    context-path: ${SERVER_CONTEXT_PATH:/api}
+    context-path: ${SERVER_CONTEXT_PATH}
     encoding:
-      charset: ${SERVER_ENCODING:UTF-8}
-      force: ${SERVER_ENCODING_FORCE:true}
+      charset: ${SERVER_ENCODING}
+      force: ${SERVER_ENCODING_FORCE}
   compression:
-    enabled: ${SERVER_COMPRESSION_ENABLED:true}
-    mime-types: ${SERVER_COMPRESSION_MIME_TYPES:application/json,application/xml,text/html,text/xml,text/plain}
+    enabled: ${SERVER_COMPRESSION_ENABLED}
+    mime-types: ${SERVER_COMPRESSION_MIME_TYPES}
 
 # ==========================================
 # MyBatis Plus配置
 # ==========================================
 mybatis-plus:
   configuration:
-    map-underscore-to-camel-case: ${MYBATIS_CAMEL_CASE:true}
-    cache-enabled: ${MYBATIS_CACHE_ENABLED:true}
-    lazy-loading-enabled: ${MYBATIS_LAZY_LOADING:false}
-    multiple-result-sets-enabled: ${MYBATIS_MULTIPLE_RESULT_SETS:true}
-    log-impl: ${MYBATIS_LOG_IMPL:org.apache.ibatis.logging.stdout.StdOutImpl}
-  type-aliases-package: ${MYBATIS_TYPE_ALIASES_PACKAGE:com.example.demo.entity}
-  mapper-locations: ${MYBATIS_MAPPER_LOCATIONS:classpath*:mapper/*.xml}
+    map-underscore-to-camel-case: ${MYBATIS_CAMEL_CASE}
+    cache-enabled: ${MYBATIS_CACHE_ENABLED}
+    lazy-loading-enabled: ${MYBATIS_LAZY_LOADING}
+    multiple-result-sets-enabled: ${MYBATIS_MULTIPLE_RESULT_SETS}
+    log-impl: ${MYBATIS_LOG_IMPL}
+  type-aliases-package: ${MYBATIS_TYPE_ALIASES_PACKAGE}
+  mapper-locations: ${MYBATIS_MAPPER_LOCATIONS}
   global-config:
     db-config:
-      id-type: ${MYBATIS_ID_TYPE:ASSIGN_ID}
-      logic-delete-field: ${MYBATIS_LOGIC_DELETE_FIELD:deleted}
-      logic-delete-value: ${MYBATIS_LOGIC_DELETE_VALUE:1}
-      logic-not-delete-value: ${MYBATIS_LOGIC_NOT_DELETE_VALUE:0}
+      id-type: ${MYBATIS_ID_TYPE}
+      logic-delete-field: ${MYBATIS_LOGIC_DELETE_FIELD}
+      logic-delete-value: ${MYBATIS_LOGIC_DELETE_VALUE}
+      logic-not-delete-value: ${MYBATIS_LOGIC_NOT_DELETE_VALUE}
 
 # ==========================================
 # 日志配置
 # ==========================================
 logging:
   level:
-    root: ${LOG_LEVEL_ROOT:INFO}
-    com.example.demo: ${LOG_LEVEL_APP:INFO}
-    org.springframework.web: ${LOG_LEVEL_WEB:INFO}
-    org.springframework.security: ${LOG_LEVEL_SECURITY:INFO}
-    org.hibernate.SQL: ${LOG_LEVEL_SQL:INFO}
-    org.hibernate.type.descriptor.sql.BasicBinder: ${LOG_LEVEL_SQL_PARAMS:INFO}
-  pattern:
-    console: "${LOG_PATTERN_CONSOLE:%clr(%d{${LOG_DATEFORMAT_PATTERN:yyyy-MM-dd HH:mm:ss.SSS}}){faint} %clr(${LOG_LEVEL_PATTERN:-%5p}) %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n${LOG_EXCEPTION_CONVERSION_WORD:%wEx}}"
-    file: "${LOG_PATTERN_FILE:%d{${LOG_DATEFORMAT_PATTERN:yyyy-MM-dd HH:mm:ss.SSS}} ${LOG_LEVEL_PATTERN:-%5p} ${PID:- } --- [%t] %-40.40logger{39} : %m%n${LOG_EXCEPTION_CONVERSION_WORD:%wEx}}"
+    root: ${LOG_LEVEL_ROOT}
+    com.example.demo: ${LOG_LEVEL_APP}
+    org.springframework.web: ${LOG_LEVEL_WEB}
+    org.springframework.security: ${LOG_LEVEL_SECURITY}
+    org.hibernate.SQL: ${LOG_LEVEL_SQL}
+    org.hibernate.type.descriptor.sql.BasicBinder: ${LOG_LEVEL_SQL_PARAMS}
   file:
-    name: ${LOG_FILE_NAME:./logs/application.log}
-    max-size: ${LOG_FILE_MAX_SIZE:100MB}
-    max-history: ${LOG_FILE_MAX_HISTORY:30}
-    total-size-cap: ${LOG_FILE_TOTAL_SIZE_CAP:1GB}
+    name: ${LOG_FILE_NAME}
+    max-size: ${LOG_FILE_MAX_SIZE}
+    max-history: ${LOG_FILE_MAX_HISTORY}
+    total-size-cap: ${LOG_FILE_TOTAL_SIZE_CAP}
 
 # ==========================================
 # SpringDoc OpenAPI配置
 # ==========================================
 springdoc:
   api-docs:
-    path: ${SPRINGDOC_API_DOCS_PATH:/v3/api-docs}
-    enabled: ${SPRINGDOC_API_DOCS_ENABLED:true}
+    path: ${SPRINGDOC_API_DOCS_PATH}
+    enabled: ${SPRINGDOC_API_DOCS_ENABLED}
   swagger-ui:
-    path: ${SPRINGDOC_SWAGGER_UI_PATH:/swagger-ui.html}
-    enabled: ${SPRINGDOC_SWAGGER_UI_ENABLED:true}
-    tags-sorter: ${SPRINGDOC_TAGS_SORTER:alpha}
-    operations-sorter: ${SPRINGDOC_OPERATIONS_SORTER:alpha}
-    display-request-duration: ${SPRINGDOC_DISPLAY_REQUEST_DURATION:true}
-    display-operation-id: ${SPRINGDOC_DISPLAY_OPERATION_ID:true}
-  show-actuator: ${SPRINGDOC_SHOW_ACTUATOR:false}
-  default-produces-media-type: ${SPRINGDOC_DEFAULT_PRODUCES_MEDIA_TYPE:application/json}
-  default-consumes-media-type: ${SPRINGDOC_DEFAULT_CONSUMES_MEDIA_TYPE:application/json}
+    path: ${SPRINGDOC_SWAGGER_UI_PATH}
+    enabled: ${SPRINGDOC_SWAGGER_UI_ENABLED}
+    tags-sorter: ${SPRINGDOC_TAGS_SORTER}
+    operations-sorter: ${SPRINGDOC_OPERATIONS_SORTER}
 
 # ==========================================
 # 文件存储配置
 # ==========================================
 file:
-  upload-dir: ${FILE_UPLOAD_DIR:./uploads}
-  base-url: ${FILE_BASE_URL:http://localhost:${server.port}${server.servlet.context-path}/files}
-  allowed-extensions: ${FILE_ALLOWED_EXTENSIONS:jpg,jpeg,png,gif,webp,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,md}
-  max-size: ${FILE_MAX_SIZE:50MB}
-  static-access-path: ${FILE_STATIC_ACCESS_PATH:/files/**}
-  temp-dir: ${FILE_TEMP_DIR:./temp}
+  upload-dir: ${FILE_UPLOAD_DIR}
+  base-url: ${FILE_BASE_URL}
+  allowed-extensions: ${FILE_ALLOWED_EXTENSIONS}
+  max-size: ${FILE_MAX_SIZE}
+  static-access-path: ${FILE_STATIC_ACCESS_PATH}
+  temp-dir: ${FILE_TEMP_DIR}
 
 # ==========================================
 # CORS跨域配置
 # ==========================================
 cors:
-  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173,http://localhost:8081}
-  allowed-methods: ${CORS_ALLOWED_METHODS:GET,POST,PUT,DELETE,OPTIONS,PATCH}
-  allowed-headers: ${CORS_ALLOWED_HEADERS:*}
-  exposed-headers: ${CORS_EXPOSED_HEADERS:Authorization,Content-Type}
-  allow-credentials: ${CORS_ALLOW_CREDENTIALS:true}
-  max-age: ${CORS_MAX_AGE:3600}
+  allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  allowed-methods: ${CORS_ALLOWED_METHODS}
+  allowed-headers: ${CORS_ALLOWED_HEADERS}
+  exposed-headers: ${CORS_EXPOSED_HEADERS}
+  allow-credentials: ${CORS_ALLOW_CREDENTIALS}
+  max-age: ${CORS_MAX_AGE}
 
 # ==========================================
 # JWT配置
 # ==========================================
 jwt:
-  secret: ${JWT_SECRET:mySecretKey123456789012345678901234567890}
-  expiration: ${JWT_EXPIRATION:86400000}
-  refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
-  header: ${JWT_HEADER:Authorization}
-  token-prefix: ${JWT_TOKEN_PREFIX:Bearer }
+  secret: ${JWT_SECRET}
+  expiration: ${JWT_EXPIRATION}
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION}
+  header: ${JWT_HEADER}
+  token-prefix: ${JWT_TOKEN_PREFIX}
 
 # ==========================================
 # 应用自定义配置
 # ==========================================
 app:
-  name: ${APP_DISPLAY_NAME:博客管理系统}
-  version: ${APP_VERSION:1.0.0}
-  description: ${APP_DESCRIPTION:基于Spring Boot的博客管理系统}
+  name: ${APP_DISPLAY_NAME}
+  version: ${APP_VERSION}
+  description: ${APP_DESCRIPTION}
   contact:
-    name: ${APP_CONTACT_NAME:开发团队}
-    email: ${APP_CONTACT_EMAIL:dev@example.com}
-    url: ${APP_CONTACT_URL:https://example.com}
+    name: ${APP_CONTACT_NAME}
+    email: ${APP_CONTACT_EMAIL}
+    url: ${APP_CONTACT_URL}
 
 # ==========================================
 # 管理端点配置
@@ -187,14 +179,13 @@ management:
   endpoints:
     web:
       exposure:
-        include: ${MANAGEMENT_ENDPOINTS_INCLUDE:health,info,metrics}
-      base-path: ${MANAGEMENT_BASE_PATH:/actuator}
+        include: ${MANAGEMENT_ENDPOINTS_INCLUDE}
+      base-path: ${MANAGEMENT_BASE_PATH}
   endpoint:
     health:
-      show-details: ${MANAGEMENT_HEALTH_SHOW_DETAILS:when_authorized}
+      show-details: ${MANAGEMENT_HEALTH_SHOW_DETAILS}
     info:
-      enabled: ${MANAGEMENT_INFO_ENABLED:true}
+      enabled: ${MANAGEMENT_INFO_ENABLED}
   info:
     env:
-      enabled: ${MANAGEMENT_INFO_ENV_ENABLED:true}
-
+      enabled: ${MANAGEMENT_INFO_ENV_ENABLED}

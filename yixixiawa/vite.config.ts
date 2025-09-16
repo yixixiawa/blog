@@ -13,30 +13,33 @@ export default defineConfig({
     vue(),
     AutoImport({
       resolvers: [ElementPlusResolver()],
-      imports: ['vue', 'vue-router', 'pinia'],
-      dts: true
     }),
     Components({
       resolvers: [ElementPlusResolver()],
-      dts: true
     }),
   ],
 
   build: {
     outDir: 'dist',
     assetsDir: 'assets',
-    // 确保资源路径正确
+    // 使用新的 rollup 配置方式
     rollupOptions: {
       output: {
         chunkFileNames: 'assets/js/[name]-[hash].js',
         entryFileNames: 'assets/js/[name]-[hash].js',
         assetFileNames: (assetInfo) => {
-          const info = assetInfo.names.split('.')
+          // 使用 assetInfo.names?.[0] 或 assetInfo.originalFileNames?.[0] 替代 name
+          const fileName = assetInfo.names?.[0] || assetInfo.originalFileNames?.[0] || 'unknown'
+          const info = fileName.split('.')
           const extType = info[info.length - 1]
-          if (/\.(png|jpe?g|gif|svg)(\?.*)?$/.test(assetInfo.names)) {
+
+          if (/\.(png|jpe?g|gif|svg|webp|ico)(\?.*)?$/i.test(fileName)) {
             return `assets/img/[name]-[hash][extname]`
           }
-          if (extType && /css/i.test(extType)) {
+          if (/\.(woff2?|eot|ttf|otf)(\?.*)?$/i.test(fileName)) {
+            return `assets/fonts/[name]-[hash][extname]`
+          }
+          if (/\.css$/i.test(extType)) {
             return `assets/css/[name]-[hash][extname]`
           }
           return `assets/[name]-[hash][extname]`
@@ -52,7 +55,7 @@ export default defineConfig({
     cors: true,
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8080',
+        target: 'http://127.0.0.1:18800',
         changeOrigin: true,
         secure: false
       }
