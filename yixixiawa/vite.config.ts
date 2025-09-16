@@ -5,61 +5,63 @@ import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 
-// https://vitejs.dev/config/
 export default defineConfig({
+  // 添加 base 路径，根据你的部署路径调整
+  base: '/', // 如果部署在子目录，改为 '/your-subdirectory/'
+
   plugins: [
     vue(),
     AutoImport({
       resolvers: [ElementPlusResolver()],
-      imports: ['vue', 'vue-router', 'sass'],
+      imports: ['vue', 'vue-router', 'pinia'],
       dts: true
     }),
     Components({
-      resolvers: [ElementPlusResolver({
-        importStyle: false // 设为 false，因为我们手动导入了样式
-      })],
+      resolvers: [ElementPlusResolver()],
       dts: true
     }),
   ],
-  server: {
-    host: '0.0.0.0',
-    port: 23357,
-    allowedHosts: true,
-    open: true,
-    cors: true,
-    proxy: {
-      '/api': {
-        target: 'http://127.0.0.1:8080',
-        changeOrigin: true
-      }
-    }
-  },
-  resolve: {
-    alias: {
-      '@': resolve(__dirname, 'src'),
-    }
-  },
+
   build: {
-    target: 'es2015',
-    minify: 'terser',
-    cssCodeSplit: true,
+    outDir: 'dist',
+    assetsDir: 'assets',
+    // 确保资源路径正确
     rollupOptions: {
       output: {
-        chunkFileNames: 'js/[name]-[hash].js',
-        entryFileNames: 'js/[name]-[hash].js',
-        assetFileNames: '[ext]/[name]-[hash].[ext]',
-        manualChunks: {
-          'vue-vendor': ['vue', 'vue-router'],
-          'element-plus-vendor': ['element-plus']
+        chunkFileNames: 'assets/js/[name]-[hash].js',
+        entryFileNames: 'assets/js/[name]-[hash].js',
+        assetFileNames: (assetInfo) => {
+          const info = assetInfo.names.split('.')
+          const extType = info[info.length - 1]
+          if (/\.(png|jpe?g|gif|svg)(\?.*)?$/.test(assetInfo.names)) {
+            return `assets/img/[name]-[hash][extname]`
+          }
+          if (extType && /css/i.test(extType)) {
+            return `assets/css/[name]-[hash][extname]`
+          }
+          return `assets/[name]-[hash][extname]`
         }
       }
     }
   },
-  css: {
-    preprocessorOptions: {
-      scss: {
-        additionalData: '@import "@/styles/variables.scss";'
+
+  server: {
+    host: '0.0.0.0',
+    port: 23357,
+    allowedHosts: ['yixixiawa.top', 'localhost'],
+    cors: true,
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:8080',
+        changeOrigin: true,
+        secure: false
       }
+    }
+  },
+
+  resolve: {
+    alias: {
+      '@': resolve(__dirname, 'src'),
     }
   }
 });
