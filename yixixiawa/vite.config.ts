@@ -5,32 +5,30 @@ import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 
-// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     vue(),
     AutoImport({
       resolvers: [ElementPlusResolver()],
-      imports: ['vue', 'vue-router'],
+      imports: ['vue', 'vue-router', 'pinia'],
       dts: true
     }),
     Components({
-      resolvers: [ElementPlusResolver({
-        importStyle: false // 设为 false，因为我们手动导入了样式
-      })],
+      resolvers: [ElementPlusResolver()],
       dts: true
     }),
   ],
   server: {
     host: '0.0.0.0',
     port: 23357,
-    allowedHosts: ['yixixiawa.top', 'localhost'],
-    open: true,
+    allowedHosts: true, // 临时设置为允许所有主机
+    open: false, // 关闭自动打开浏览器
     cors: true,
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:8080',
-        changeOrigin: true
+        changeOrigin: true,
+        secure: false
       }
     }
   },
@@ -41,26 +39,13 @@ export default defineConfig({
   },
   build: {
     target: 'es2015',
-    minify: 'terser',
-    cssCodeSplit: true,
     rollupOptions: {
       output: {
-        chunkFileNames: 'js/[name]-[hash].js',
-        entryFileNames: 'js/[name]-[hash].js',
-        assetFileNames: '[ext]/[name]-[hash].[ext]',
         manualChunks: {
           'vue-vendor': ['vue', 'vue-router'],
           'element-plus-vendor': ['element-plus']
         }
       }
     }
-  },
-  css: {
-    preprocessorOptions: {
-      scss: {
-        additionalData: '@import "@/styles/variables.scss";'
-      }
-    }
   }
 });
-
