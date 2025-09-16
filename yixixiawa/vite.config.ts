@@ -21,7 +21,7 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 23357,
-    allowedHosts: true, // 临时设置为允许所有主机
+    allowedHosts: true, // git 临时设置为允许所有主机
     open: false, // 关闭自动打开浏览器
     cors: true,
     proxy: {
