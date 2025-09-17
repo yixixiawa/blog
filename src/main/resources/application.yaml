@@ -50,7 +50,8 @@ spring:
   servlet:
     multipart:
       enabled: ${MULTIPART_ENABLED}
-      max-file-size: ${UPLOAD_MAX_FILE_SIZE}
+      #未被添加默认值
+      max-file-size: ${UPLOAD_MAX_FILE_SIZE:50MB}
       max-request-size: ${UPLOAD_MAX_REQUEST_SIZE}
       location: ${UPLOAD_TEMP_LOCATION}
   
@@ -111,9 +112,9 @@ logging:
     org.hibernate.type.descriptor.sql.BasicBinder: ${LOG_LEVEL_SQL_PARAMS}
   file:
     name: ${LOG_FILE_NAME}
-    max-size: ${LOG_FILE_MAX_SIZE}
-    max-history: ${LOG_FILE_MAX_HISTORY}
-    total-size-cap: ${LOG_FILE_TOTAL_SIZE_CAP}
+    max-size: ${LOG_FILE_MAX_SIZE:100MB}
+    max-history: ${LOG_FILE_MAX_HISTORY:60}
+    total-size-cap: ${LOG_FILE_TOTAL_SIZE_CAP:5GB}
 
 # ==========================================
 # SpringDoc OpenAPI配置
