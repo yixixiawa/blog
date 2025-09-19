@@ -1,11 +1,9 @@
 spring:
   application:
     name: blog-production
-  profiles:
-    active: prod
 
   datasource:
-    url: jdbc:mysql://your-db-server:3306/blog_production
+    url: jdbc:mysql://your-db-server:3306/blog
     username: root
     password: 2936342359Mysql
     driver-class-name: com.mysql.cj.jdbc.Driver
