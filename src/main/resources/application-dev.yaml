@@ -48,7 +48,7 @@ spring:
   security:
     user:
       name: admin
-      password: your_secure_admin_password
+      password: Fawawq23456!
       roles: ADMIN
 
   main:

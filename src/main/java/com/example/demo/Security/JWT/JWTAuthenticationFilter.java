@@ -62,7 +62,6 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
         } catch (Exception e) {
             logger.error("无法设置用户认证: {}", e.getMessage());
         }
-
         filterChain.doFilter(request, response);
     }
 

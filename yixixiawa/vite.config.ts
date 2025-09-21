@@ -7,7 +7,7 @@ import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 
 export default defineConfig({
   // 添加 base 路径，根据你的部署路径调整
-  base: '/', // 如果部署在子目录，改为 '/your-subdirectory/'
+  base: '/',
 
   plugins: [
     vue(),
@@ -53,13 +53,7 @@ export default defineConfig({
     port: 23357,
     allowedHosts: ['yixixiawa.top', 'localhost'],
     cors: true,
-    proxy: {
-      '/api': {
-        target: 'http://127.0.0.1:18800',
-        changeOrigin: true,
-        secure: false
-      }
-    }
+    // 移除代理配置，让前端直接请求后端
   },
 
   resolve: {

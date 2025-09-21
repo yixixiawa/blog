@@ -43,7 +43,7 @@ public class jwtutils {
 
         // 添加自定义声明
         claims.forEach((key, value) -> {
-            if (value != null) {  // Add null check
+            if (value != null) { // Add null check
                 if (value instanceof String) {
                     builder.withClaim(key, (String) value);
                 } else if (value instanceof Integer) {
@@ -99,15 +99,15 @@ public class jwtutils {
                         Date expirationDate = jwt.getExpiresAt();
                         if (expirationDate != null && expirationDate.after(new Date())) {
                             // 令牌在有效期内，尝试重新存储到Redis
-                            redisTemplate.opsForValue().set("token:" + username, token, 
-                                    (expirationDate.getTime() - System.currentTimeMillis()) / 1000, 
+                            redisTemplate.opsForValue().set("token:" + username, token,
+                                    (expirationDate.getTime() - System.currentTimeMillis()) / 1000,
                                     TimeUnit.SECONDS);
-                            return jwt;  // 允许通过验证
+                            return jwt; // 允许通过验证
                         }
                     }
                     // 如果Redis中有令牌，继续常规验证逻辑
                     else if (token.equals(storedToken.toString())) {
-                        return jwt;  // 令牌有效
+                        return jwt; // 令牌有效
                     }
                     throw new JWTVerificationException("令牌已被撤销或不存在");
                 } catch (Exception e) {
@@ -115,10 +115,10 @@ public class jwtutils {
                         // Redis连接问题，如果令牌解析成功且未过期，则允许通过
                         Date expirationDate = jwt.getExpiresAt();
                         if (expirationDate != null && expirationDate.after(new Date())) {
-                            return jwt;  // 允许通过验证
+                            return jwt; // 允许通过验证
                         }
                     }
-                    throw e;  // 重新抛出异常
+                    throw e; // 重新抛出异常
                 }
             }
             return jwt;
@@ -196,27 +196,27 @@ public class jwtutils {
     public boolean validateToken(String token) {
         try {
             DecodedJWT jwt = verify(token);
-            
+
             if (jwt == null) {
                 return false;
             }
-            
+
             // 检查是否过期
             Date expirationDate = jwt.getExpiresAt();
             if (expirationDate != null && expirationDate.before(new Date())) {
                 return false;
             }
-            
+
             // 获取用户名，检查Redis中是否存在该token
             String username = jwt.getClaim("username").asString();
             if (username == null) {
                 return false;
             }
-            
+
             // 检查token是否在Redis中
             Object redisToken = redisTemplate.opsForValue().get("token:" + username);
             return redisToken != null && token.equals(redisToken.toString());
-            
+
         } catch (Exception e) {
             return false;
         }

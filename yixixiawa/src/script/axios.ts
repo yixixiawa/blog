@@ -4,7 +4,7 @@ import router from './router';
 
 // 创建axios实例
 const apiClient = axios.create({
-  baseURL: "/api",
+  baseURL: process.env.NODE_ENV === 'production' ? '/' : 'http://127.0.0.1:18800',
   timeout: 10000,
   headers: {
     "Content-Type": "application/json",
