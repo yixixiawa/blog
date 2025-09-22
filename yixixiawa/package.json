@@ -12,12 +12,14 @@
     "test:unit": "vitest"
   },
   "dependencies": {
+    "@types/marked": "^5.0.2",
+    "@vueuse/integrations": "^13.9.0",
     "axios": "^1.7.9",
     "dompurify": "^3.2.5",
     "element-plus": "^2.9.4",
     "highlight.js": "^11.11.1",
     "markdown-it": "^14.1.0",
-    "marked": "^15.0.11",
+    "marked": "^15.0.12",
     "nprogress": "^0.2.0",
     "pinia": "^2.1.7",
     "sass": "^1.85.0",

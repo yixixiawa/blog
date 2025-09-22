@@ -31,8 +31,41 @@
             </el-form-item>
 
             <el-form-item label="内容" prop="content" class="content-item">
-                <el-input type="textarea" v-model="form.content" :rows="15" placeholder="请输入文章内容" resize="none"
-                    class="content-editor" @keydown.tab.prevent="handleTabKey"></el-input>
+                <div class="markdown-editor">
+                    <div class="editor-toolbar">
+                        <el-button-group>
+                            <el-button size="small" :type="previewMode === 'edit' ? 'primary' : ''"
+                                @click="previewMode = 'edit'">
+                                编辑
+                            </el-button>
+                            <el-button size="small" :type="previewMode === 'split' ? 'primary' : ''"
+                                @click="previewMode = 'split'">
+                                分栏预览
+                            </el-button>
+                            <el-button size="small" :type="previewMode === 'preview' ? 'primary' : ''"
+                                @click="previewMode = 'preview'">
+                                预览
+                            </el-button>
+                        </el-button-group>
+                        <div class="editor-tips">
+                            支持 Markdown 语法
+                        </div>
+                    </div>
+
+                    <div class="editor-content" :class="`mode-${previewMode}`">
+                        <!-- 编辑器 -->
+                        <div class="editor-pane" v-if="previewMode === 'edit' || previewMode === 'split'">
+                            <el-input type="textarea" v-model="form.content" :rows="20"
+                                placeholder="请输入文章内容，支持 Markdown 语法" resize="none" class="content-editor"
+                                @keydown.tab.prevent="handleTabKey"></el-input>
+                        </div>
+
+                        <!-- 预览区域 -->
+                        <div class="preview-pane" v-if="previewMode === 'preview' || previewMode === 'split'">
+                            <div class="preview-content" v-html="renderedMarkdown"></div>
+                        </div>
+                    </div>
+                </div>
             </el-form-item>
 
             <el-form-item class="form-actions">
@@ -47,6 +80,7 @@
 import { ref, watch, nextTick, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { InfoFilled } from '@element-plus/icons-vue'
+import { marked } from 'marked'
 import content from '@/script/content'
 import TagService from '@/script/Tag'
 
@@ -88,6 +122,22 @@ const form = ref({
 const formRef = ref()
 const submitting = ref(false)
 const isEdit = ref(false)
+const previewMode = ref<'edit' | 'split' | 'preview'>('edit')
+
+// Markdown 渲染
+const renderedMarkdown = computed(() => {
+    if (!form.value.content) {
+        return '<p>请输入内容...</p>'
+    }
+
+    // 配置 marked 选项
+    marked.setOptions({
+        breaks: true,
+        gfm: true
+    })
+
+    return marked(form.value.content)
+})
 
 // 表单验证规则
 const rules = {
@@ -213,39 +263,6 @@ const handleSubmit = async () => {
 }
 </script>
 
-<style lang="scss" scoped>
-.article-form {
-    .tag-option {
-        display: flex;
-        align-items: center;
-
-        .tag-alias {
-            margin-left: 5px;
-            color: #909399;
-            font-size: 12px;
-        }
-    }
-
-    .tag-note {
-        display: flex;
-        align-items: center;
-        margin-top: 8px;
-        font-size: 12px;
-        color: #909399;
-
-        .el-icon {
-            margin-right: 5px;
-        }
-    }
-
-    .content-item {
-        .content-editor {
-            font-family: 'Courier New', monospace;
-        }
-    }
-
-    .form-actions {
-        margin-bottom: 0;
-    }
-}
+<style lang="sass" scoped>
+@use "@/sass/ArticleEditor.sass";
 </style>
