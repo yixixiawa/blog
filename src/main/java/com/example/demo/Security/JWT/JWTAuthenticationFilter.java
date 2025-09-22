@@ -14,6 +14,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
+import org.springframework.util.AntPathMatcher;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -31,9 +32,39 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
     private RedisUtils redisUtils;
 
+    private final AntPathMatcher pathMatcher = new AntPathMatcher();
+
+    // 白名单路径 - 与 SecurityConfig 保持完全一致
+    private static final String[] WHITELIST_PATHS = {
+            "/user/login",
+            "/user/register",
+            "/user/logout",
+            "/upload/**",
+            "/files/**",
+            "/comment/list/**",
+            "/comment/count/**",
+            "/content",
+            "/content/**", // 修改：使用 ** 匹配所有子路径
+            "/tag",
+            "/tag/**" // 修改：使用 ** 匹配所有子路径
+    };
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
+
+        String requestPath = request.getRequestURI();
+        String method = request.getMethod();
+
+        logger.debug("Processing request: {} {}", method, requestPath);
+
+        // 检查是否是白名单路径
+        if (isWhitelistedPath(requestPath)) {
+            logger.debug("Request path {} is whitelisted, skipping JWT validation", requestPath);
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         try {
             String token = extractTokenFromRequest(request);
 
@@ -54,6 +85,8 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
                 } else {
                     logger.warn("Redis中未找到有效的token，可能已过期或注销");
                 }
+            } else {
+                logger.debug("No valid token found for protected path: {}", requestPath);
             }
         } catch (ExpiredJwtException e) {
             logger.error("JWT token已过期: {}", e.getMessage());
@@ -62,7 +95,17 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
         } catch (Exception e) {
             logger.error("无法设置用户认证: {}", e.getMessage());
         }
+
         filterChain.doFilter(request, response);
+    }
+
+    private boolean isWhitelistedPath(String requestPath) {
+        for (String pattern : WHITELIST_PATHS) {
+            if (pathMatcher.match(pattern, requestPath)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private String extractTokenFromRequest(HttpServletRequest request) {

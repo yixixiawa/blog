@@ -16,6 +16,7 @@ interface RegisterCredentials {
 interface UserResponse {
   token: string;
   user: any;
+  registrationSuccess?: boolean; // 可选属性，用于标识注册成功但登录失败的情况
 }
 
 const UserService = {
@@ -117,21 +118,27 @@ const UserService = {
   // 用户注册
   async register(credentials: RegisterCredentials): Promise<UserResponse> {
     try {
+      console.log('发送注册请求:', credentials); // 调试日志
       const response = await apiClient.post('/user/register', credentials);
+      console.log('注册响应:', response); // 调试日志
 
       // 注册成功状态码是201(Created)
-      if (response.data && response.data.code === 201 && response.data.data) {
-        const { token, user } = response.data.data;
+      if (response.data && response.data.code === 201) {
+        ElMessage.success(response.data.message || '注册成功，请登录');
 
-        // 保存token和用户信息
-        localStorage.setItem('auth_token', token);
-        localStorage.setItem('user_info', JSON.stringify(user));
-
-        // 设置全局Authorization头
-        apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-
-        ElMessage.success('注册成功');
-        return { token, user };
+        // 注册成功后，可以选择自动登录或者让用户手动登录
+        // 这里我们自动调用登录接口
+        try {
+          const loginResponse = await this.login({
+            username: credentials.username,
+            password: credentials.password
+          });
+          return loginResponse;
+        } catch (loginError) {
+          // 如果自动登录失败，提示用户手动登录
+          ElMessage.warning('注册成功，请手动登录');
+          throw new Error('REGISTRATION_SUCCESS_LOGIN_FAILED');
+        }
       } else {
         const errorMsg = response.data.message || '注册失败';
         ElMessage.error(errorMsg);
@@ -139,6 +146,12 @@ const UserService = {
       }
     } catch (error: any) {
       console.error('注册错误:', error);
+
+      // 如果是注册成功但自动登录失败，不要显示为错误
+      if (error.message === 'REGISTRATION_SUCCESS_LOGIN_FAILED') {
+        // 返回一个特殊的响应，让调用者知道注册成功了
+        return { token: '', user: null, registrationSuccess: true };
+      }
 
       // 详细的错误消息提取和分类
       let errorMsg = '注册失败';
