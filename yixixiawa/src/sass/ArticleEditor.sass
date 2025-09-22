@@ -1,15 +1,15 @@
 // ArticleEditor 组件样式
 .article-form
-  .tag-option
+.tag-option
     display: flex
     align-items: center
 
     .tag-alias
-      margin-left: 5px
-      color: #909399
-      font-size: 12px
+        margin-left: 5px
+        color: #909399
+        font-size: 12px
 
-  .tag-note
+.tag-note
     display: flex
     align-items: center
     margin-top: 8px
@@ -17,17 +17,17 @@
     color: #909399
 
     .el-icon
-      margin-right: 5px
+        margin-right: 5px
 
-  .content-item
+.content-item
     width: 100%
     .markdown-editor
-      border: 1px solid #dcdfe6
-      border-radius: 4px
-      overflow: hidden
-      width: 100%
+        border: 1px solid #dcdfe6
+        border-radius: 4px
+        overflow: hidden
+        width: 100%
 
-      .editor-toolbar
+    .editor-toolbar
         display: flex
         justify-content: space-between
         align-items: center
@@ -36,31 +36,31 @@
         border-bottom: 1px solid #dcdfe6
 
         .editor-tips
-          font-size: 12px
-          color: #909399
+            font-size: 12px
+            color: #909399
 
-      .editor-content
+    .editor-content
         display: flex
         min-height: 400px
 
         &.mode-edit
-          .editor-pane
+        .editor-pane
             width: 100%
 
         &.mode-split
-          .editor-pane,
-          .preview-pane
+        .editor-pane,
+        .preview-pane
             width: 50%
 
-          .editor-pane
+        .editor-pane
             border-right: 1px solid #dcdfe6
 
         &.mode-preview
-          .preview-pane
+        .preview-pane
             width: 100%
 
         .editor-pane
-          .content-editor
+        .content-editor
             font-family: 'Courier New', monospace
             font-size: 14px
             line-height: 1.6
@@ -68,17 +68,17 @@
             border-radius: 0
 
             :deep(.el-textarea__inner)
-              border: none
-              border-radius: 0
-              box-shadow: none
-              resize: none
-              min-height: 400px !important
-              padding: 12px
+                border: none
+                border-radius: 0
+                box-shadow: none
+                resize: none
+                min-height: 400px !important
+                padding: 12px
 
         .preview-pane
-          background: #fafafa
+            background: #fafafa
 
-          .preview-content
+        .preview-content
             padding: 12px
             height: 400px
             overflow-y: auto
@@ -89,90 +89,90 @@
             :deep(h4),
             :deep(h5),
             :deep(h6)
-              margin-top: 24px
-              margin-bottom: 16px
-              font-weight: 600
-              line-height: 1.25
-              color: #24292e
+                margin-top: 24px
+                margin-bottom: 16px
+                font-weight: 600
+                line-height: 1.25
+                color: #24292e
 
             :deep(h1)
-              font-size: 2em
-              border-bottom: 1px solid #eaecef
-              padding-bottom: 0.3em
+                font-size: 2em
+                border-bottom: 1px solid #eaecef
+                padding-bottom: 0.3em
 
             :deep(h2)
-              font-size: 1.5em
-              border-bottom: 1px solid #eaecef
-              padding-bottom: 0.3em
+                font-size: 1.5em
+                border-bottom: 1px solid #eaecef
+                padding-bottom: 0.3em
 
             :deep(h3)
-              font-size: 1.25em
+                font-size: 1.25em
 
             :deep(h4)
-              font-size: 1em
+                font-size: 1em
 
             :deep(h5)
-              font-size: 0.875em
+                font-size: 0.875em
 
             :deep(h6)
-              font-size: 0.85em
-              color: #6a737d
+                font-size: 0.85em
+                color: #6a737d
 
             :deep(p)
-              margin-bottom: 16px
-              line-height: 1.6
+                margin-bottom: 16px
+                line-height: 1.6
 
             :deep(code)
-              padding: 0.2em 0.4em
-              margin: 0
-              font-size: 85%
-              background-color: rgba(27, 31, 35, 0.05)
-              border-radius: 3px
+                padding: 0.2em 0.4em
+                margin: 0
+                font-size: 85%
+                background-color: rgba(27, 31, 35, 0.05)
+                border-radius: 3px
 
             :deep(pre)
-              padding: 16px
-              overflow: auto
-              font-size: 85%
-              line-height: 1.45
-              background-color: #f6f8fa
-              border-radius: 6px
-              margin-bottom: 16px
+                padding: 16px
+                overflow: auto
+                font-size: 85%
+                line-height: 1.45
+                background-color: #f6f8fa
+                border-radius: 6px
+                margin-bottom: 16px
 
-              code
+            code
                 padding: 0
                 background: transparent
                 border-radius: 0
 
             :deep(blockquote)
-              padding: 0 1em
-              color: #6a737d
-              border-left: 0.25em solid #dfe2e5
-              margin-bottom: 16px
+                padding: 0 1em
+                color: #6a737d
+                border-left: 0.25em solid #dfe2e5
+                margin-bottom: 16px
 
             :deep(ul),
             :deep(ol)
-              padding-left: 2em
-              margin-bottom: 16px
+                padding-left: 2em
+                margin-bottom: 16px
 
             :deep(table)
-              border-spacing: 0
-              border-collapse: collapse
-              margin-bottom: 16px
-              width: 100%
+                border-spacing: 0
+                border-collapse: collapse
+                margin-bottom: 16px
+                width: 100%
 
-              th,
-              td
+            th,
+            td
                 padding: 6px 13px
                 border: 1px solid #dfe2e5
 
-              th
+            th
                 background-color: #f6f8fa
                 font-weight: 600
 
             :deep(img)
-              max-width: 100%
-              height: auto
-              margin: 16px 0
+                max-width: 100%
+                height: auto
+                margin: 16px 0
 
-  .form-actions
+.form-actions
     margin-bottom: 0
