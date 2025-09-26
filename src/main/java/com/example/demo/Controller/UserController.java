@@ -59,6 +59,9 @@ public class UserController {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userService.save(user);
 
+        // 将用户信息存入Redis缓存
+        jwtutils.generateToken(user.getUsername());
+
         return Result.of(UserStatusCode.REGISTER_SUCCESS);
     }
 
@@ -91,7 +94,7 @@ public class UserController {
         String token = jwtutils.getToken(claims);
 
         // 存储token到Redis
-        redisUtils.set("token:" + userDB.getUsername(), token, 604800);
+        redisUtils.set("token:" + userDB.getUsername(), token);
 
         // 构建响应数据
         Map<String, Object> responseData = new HashMap<>();
@@ -110,17 +113,15 @@ public class UserController {
             if (token != null && token.startsWith("Bearer ")) {
                 String jwtToken = token.substring(7);
                 String username = jwtutils.getUsernameFromToken(jwtToken);
-
+                redisUtils.delete("token:" + username);
+                System.out.println("用户" + username + "已退出，token清理成功");
                 if (username != null) {
                     jwtutils.revokeToken(username);
                     return Result.success("退出成功");
                 }
             }
-            // Even if token is invalid/missing, consider the logout successful
             return Result.success("退出成功");
         } catch (Exception e) {
-            // Log the exception but don't expose it to the client
-            // Consider the logout successful from the client perspective
             return Result.success("退出成功");
         }
     }

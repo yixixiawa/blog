@@ -5,14 +5,14 @@ import router from './router';
 // 创建axios实例
 // 在创建 axios 实例时添加
 const apiClient = axios.create({
-  baseURL: process.env.NODE_ENV === 'production' ? '/' : 'http://127.0.0.1:18800',
-  timeout: 10000,
+  baseURL: process.env.NODE_ENV === 'production' ? 'http://yixixiawa.top' : 'http://127.0.0.1:18800', // 生产环境使用80端口
+  timeout: 15000,
   headers: {
     "Content-Type": "application/json",
     "Accept": "application/json"
   },
   validateStatus: function (status) {
-    return status >= 200 && status < 300; // 默认就是这个范围，确保包含201
+    return status >= 200 && status < 300;
   }
 });
 

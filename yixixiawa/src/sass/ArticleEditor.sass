@@ -1,8 +1,8 @@
 // ArticleEditor 组件样式
 .article-form
-.tag-option
-    display: flex
-    align-items: center
+    .tag-option
+        display: flex
+        align-items: center
 
     .tag-alias
         margin-left: 5px
@@ -44,36 +44,39 @@
         min-height: 400px
 
         &.mode-edit
-        .editor-pane
-            width: 100%
+            .editor-pane
+                width: 100%
 
         &.mode-split
-        .editor-pane,
-        .preview-pane
-            width: 50%
+            .editor-pane,
+            .preview-pane
+                width: 50%
 
-        .editor-pane
-            border-right: 1px solid #dcdfe6
+            .editor-pane
+                border-right: 1px solid #dcdfe6
 
         &.mode-preview
-        .preview-pane
-            width: 100%
+            .preview-pane
+                width: 100%
 
         .editor-pane
-        .content-editor
-            font-family: 'Courier New', monospace
-            font-size: 14px
-            line-height: 1.6
-            border: none
-            border-radius: 0
-
-            :deep(.el-textarea__inner)
+            display: flex
+            flex-direction: column
+            
+            .content-editor
+                font-family: 'Courier New', monospace
+                font-size: 14px
+                line-height: 1.6
                 border: none
                 border-radius: 0
-                box-shadow: none
-                resize: none
-                min-height: 400px !important
-                padding: 12px
+
+                :deep(.el-textarea__inner)
+                    border: none
+                    border-radius: 0
+                    box-shadow: none
+                    resize: none
+                    min-height: 400px !important
+                    padding: 12px
 
         .preview-pane
             background: #fafafa

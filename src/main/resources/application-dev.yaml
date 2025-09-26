@@ -27,7 +27,7 @@ spring:
           min-idle: 5
 
   jpa:
-    database-platform: org.hibernate.dialect.MySQL8Dialect
+    database-platform: org.hibredernate.dialect.MySQL8Dialect
     show-sql: false
     hibernate:
       ddl-auto: validate
@@ -136,6 +136,12 @@ app:
     name: 开发团队
     email: contact@your-domain.com
     url: https://localhost.com
+  # 添加Redis缓存配置
+  redis:
+    default-expire-time: 3600      # 默认1小时
+    user-cache-time: 3600          # 用户缓存1小时
+    token-cache-time: 604800
+
 
 management:
   endpoints:

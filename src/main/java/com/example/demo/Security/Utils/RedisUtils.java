@@ -8,35 +8,19 @@ import java.util.concurrent.TimeUnit;
 
 @Component
 public class RedisUtils {
+    private static final long DEFAULT_EXPIRE_TIME = 604800;
 
     @Autowired
     private RedisTemplate<String, Object> redisTemplate;
-
-    /**
-     * 设置缓存
-     */
-    public boolean set(String key, Object value) {
-        try {
-            redisTemplate.opsForValue().set(key, value);
-            return true;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
 
     /**
      * 设置带过期时间的缓存
      * 
      * @param time 过期时间（秒）
      */
-    public boolean set(String key, Object value, long time) {
+    public boolean set(String key, Object value) {
         try {
-            if (time > 0) {
-                redisTemplate.opsForValue().set(key, value, time, TimeUnit.SECONDS);
-            } else {
-                set(key, value);
-            }
+            redisTemplate.opsForValue().set(key, value, DEFAULT_EXPIRE_TIME, TimeUnit.SECONDS);
             return true;
         } catch (Exception e) {
             e.printStackTrace();

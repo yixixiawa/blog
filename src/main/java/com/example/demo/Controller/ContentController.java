@@ -95,7 +95,6 @@ public class ContentController {
             content.setCreateTime(now.format(DATE_FORMATTER));
             content.setUpdateTime(now.format(DATE_FORMATTER));
             content.setUserId(1);
-            // TODO: 从认证上下文获取用户ID
 
             boolean result = contentService.save(content);
 

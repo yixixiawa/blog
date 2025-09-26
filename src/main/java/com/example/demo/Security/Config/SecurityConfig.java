@@ -4,6 +4,7 @@ import com.example.demo.Security.JWT.JWTAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -25,31 +26,6 @@ public class SecurityConfig {
       @Autowired
       private JWTAuthenticationFilter jwtAuthenticationFilter;
 
-      // 修复白名单路径，确保大小写与实际请求匹配
-      private static final String[] AUTH_WHITELIST = {
-
-                  // 用户认证相关
-                  "/user/login",
-                  "/user/register",
-                  "/user/logout",
-
-                  // 文件上传
-                  "/upload/**",
-                  "/files/**",
-
-                  // 评论相关 - 公开接口
-                  "/comment/list/**",
-                  "/comment/count/**",
-
-                  // 文章内容 - 公开读取接口（前台展示需要）
-                  "/content",
-                  "/content/**", // 简化：使用 ** 匹配所有子路径
-
-                  // 标签相关 - 公开读取接口（前台展示需要）
-                  "/tag",
-                  "/tag/**" // 简化：使用 ** 匹配所有子路径
-      };
-
       @Bean
       public CorsConfigurationSource corsConfigurationSource() {
             CorsConfiguration configuration = new CorsConfiguration();
@@ -68,14 +44,32 @@ public class SecurityConfig {
       @Bean
       public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
             http.csrf(csrf -> csrf.disable())
-                        .cors(cors -> cors.configurationSource(corsConfigurationSource())) // 启用 CORS
+                        .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                        .authorizeHttpRequests(
-                                    authorize -> authorize
-                                                .requestMatchers(AUTH_WHITELIST).permitAll()
-                                                .anyRequest().authenticated());
+                        .authorizeHttpRequests(authorize -> authorize
+                                    // 用户认证相关 - 允许所有方法
+                                    .requestMatchers("/user/login", "/user/register", "/user/logout").permitAll()
 
-            // 添加JWT过滤器，在用户名密码过滤器之前
+                                    // 评论查询相关 - 只允许GET
+                                    .requestMatchers(HttpMethod.GET, "/comment/list/**", "/comment/count/**")
+                                    .permitAll()
+
+                                    // 内容查询相关 - 只允许GET
+                                    .requestMatchers(HttpMethod.GET, "/content", "/content/**").permitAll()
+
+                                    // 标签相关 - 精确控制
+                                    .requestMatchers(HttpMethod.GET, "/tag", "/tag/**").permitAll()
+
+                                    // 文件上传相关 - 允许所有方法
+                                    .requestMatchers("/upload/**", "/files/**").authenticated()
+                                    // 标签相关 - 精确控制
+                                    .requestMatchers(HttpMethod.POST, "/tag/**").authenticated()
+                                    .requestMatchers(HttpMethod.PUT, "/tag/**").authenticated()
+                                    .requestMatchers(HttpMethod.DELETE, "/tag/**").authenticated()
+
+                                    // 其他所有请求都需要认证
+                                    .anyRequest().authenticated());
+
             http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
             return http.build();
       }

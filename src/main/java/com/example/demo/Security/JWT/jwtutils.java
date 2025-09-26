@@ -12,6 +12,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -28,7 +29,7 @@ public class jwtutils {
     private RedisTemplate<String, Object> redisTemplate;
 
     /**
-     * 生成JWT令牌
+     * 生成JWT令牌并存储到Redis
      *
      * @param claims 自定义声明信息
      * @return JWT令牌字符串
@@ -59,14 +60,16 @@ public class jwtutils {
         });
         String token = builder.sign(Algorithm.HMAC256(secret));
 
-        // 如果包含用户名，将令牌存储在Redis中
+        // 关键修改：强制将token存储到Redis
         if (claims.containsKey("username") && claims.get("username") != null) {
             String username = claims.get("username").toString();
             try {
                 redisTemplate.opsForValue().set("token:" + username, token, expiration, TimeUnit.SECONDS);
+                System.out.println("Token successfully stored in Redis for user: " + username);
             } catch (Exception e) {
-                // 如果Redis操作失败，记录日志但不阻止令牌生成
-                System.err.println("无法在Redis中存储令牌: " + e.getMessage());
+                // Redis存储失败时抛出异常，不允许生成无效token
+                System.err.println("Failed to store token in Redis: " + e.getMessage());
+                throw new RuntimeException("Token storage failed", e);
             }
         }
 
@@ -74,7 +77,16 @@ public class jwtutils {
     }
 
     /**
-     * 验证JWT令牌
+     * 为用户生成简单的JWT token（简化方法）
+     */
+    public String generateToken(String username) {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("username", username);
+        return getToken(claims);
+    }
+
+    /**
+     * 验证JWT令牌并与Redis中存储的token进行比较
      *
      * @param token JWT令牌
      * @return 解码后的JWT
@@ -82,48 +94,57 @@ public class jwtutils {
      */
     public DecodedJWT verify(String token) throws JWTVerificationException {
         try {
+            // 首先验证JWT签名和过期时间
             JWTVerifier verifier = JWT.require(Algorithm.HMAC256(secret))
                     .withIssuer("auth-service")
                     .build();
-
             DecodedJWT jwt = verifier.verify(token);
 
-            // 验证令牌是否在Redis中（是否被撤销）
+            // 关键修改：验证token是否与Redis中存储的一致
             String username = jwt.getClaim("username").asString();
             if (username != null) {
                 try {
                     Object storedToken = redisTemplate.opsForValue().get("token:" + username);
-                    // 如果Redis中没有令牌或令牌不匹配，但仍在有效期内，允许通过（降级处理）
+
                     if (storedToken == null) {
-                        // 检查令牌是否在有效期内
-                        Date expirationDate = jwt.getExpiresAt();
-                        if (expirationDate != null && expirationDate.after(new Date())) {
-                            // 令牌在有效期内，尝试重新存储到Redis
-                            redisTemplate.opsForValue().set("token:" + username, token,
-                                    (expirationDate.getTime() - System.currentTimeMillis()) / 1000,
-                                    TimeUnit.SECONDS);
-                            return jwt; // 允许通过验证
-                        }
+                        System.err.println("Token not found in Redis for user: " + username);
+                        throw new JWTVerificationException("Token not found in Redis - possibly logged out");
                     }
-                    // 如果Redis中有令牌，继续常规验证逻辑
-                    else if (token.equals(storedToken.toString())) {
-                        return jwt; // 令牌有效
+
+                    if (!token.equals(storedToken.toString())) {
+                        System.err.println("Token mismatch for user: " + username);
+                        throw new JWTVerificationException("Token mismatch - invalid token");
                     }
-                    throw new JWTVerificationException("令牌已被撤销或不存在");
+
+                    System.out.println("Token validation successful for user: " + username);
+                    return jwt;
+
                 } catch (Exception e) {
-                    if (!(e instanceof JWTVerificationException)) {
-                        // Redis连接问题，如果令牌解析成功且未过期，则允许通过
-                        Date expirationDate = jwt.getExpiresAt();
-                        if (expirationDate != null && expirationDate.after(new Date())) {
-                            return jwt; // 允许通过验证
-                        }
+                    if (e instanceof JWTVerificationException) {
+                        throw e;
                     }
-                    throw e; // 重新抛出异常
+                    // Redis连接问题时的降级处理
+                    System.err.println("Redis connection error during token validation: " + e.getMessage());
+                    throw new JWTVerificationException("Token validation failed due to Redis error");
                 }
             }
+
             return jwt;
         } catch (JWTVerificationException e) {
             throw e;
+        }
+    }
+
+    /**
+     * 简单的token验证方法（返回boolean）
+     */
+    public boolean validateToken(String token) {
+        try {
+            verify(token);
+            return true;
+        } catch (JWTVerificationException e) {
+            System.err.println("Token validation failed: " + e.getMessage());
+            return false;
         }
     }
 
@@ -187,37 +208,16 @@ public class jwtutils {
     }
 
     /**
-     * 验证令牌是否有效
-     * 此方法供JWTAuthenticationFilter使用
-     *
-     * @param token JWT令牌
-     * @return 是否有效
+     * 从Redis中删除token（用于登出）
      */
-    public boolean validateToken(String token) {
+    public boolean removeTokenFromRedis(String username) {
         try {
-            DecodedJWT jwt = verify(token);
-
-            if (jwt == null) {
-                return false;
-            }
-
-            // 检查是否过期
-            Date expirationDate = jwt.getExpiresAt();
-            if (expirationDate != null && expirationDate.before(new Date())) {
-                return false;
-            }
-
-            // 获取用户名，检查Redis中是否存在该token
-            String username = jwt.getClaim("username").asString();
-            if (username == null) {
-                return false;
-            }
-
-            // 检查token是否在Redis中
-            Object redisToken = redisTemplate.opsForValue().get("token:" + username);
-            return redisToken != null && token.equals(redisToken.toString());
-
+            redisTemplate.delete("token:" + username);
+            System.out.println("Token removed from Redis for user: " + username);
+            return true;
         } catch (Exception e) {
+            System.err
+                    .println("Failed to remove token from Redis for user: " + username + ", error: " + e.getMessage());
             return false;
         }
     }
