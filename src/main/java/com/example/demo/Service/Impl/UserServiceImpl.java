@@ -17,4 +17,11 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         queryWrapper.eq("username", username);
         return this.getOne(queryWrapper);
     }
+    
+    @Override
+    public User findByEmail(String email) {
+        QueryWrapper<User> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("email", email);
+        return this.getOne(queryWrapper);
+    }
 }

@@ -11,6 +11,16 @@ interface RegisterCredentials {
   username: string;
   email: string;
   password: string;
+  verificationCode?: string; // 添加验证码字段
+}
+
+interface EmailVerificationRequest {
+  email: string;
+}
+
+interface EmailCodeVerificationRequest {
+  email: string;
+  code: string;
 }
 
 interface UserResponse {
@@ -258,6 +268,72 @@ const UserService = {
   getCurrentUser() {
     const userInfo = localStorage.getItem('user_info');
     return userInfo ? JSON.parse(userInfo) : null;
+  },
+
+  // 发送邮箱验证码
+  async sendVerificationCode(email: string) {
+    try {
+      const response = await apiClient.post('/user/send-verification-code', { email });
+
+      if (response.data && response.data.code === 200) {
+        ElMessage.success(response.data.message || '验证码已发送，请查收邮件');
+        return true;
+      } else {
+        const errorMsg = response.data.message || '发送验证码失败';
+        ElMessage.error(errorMsg);
+        return false;
+      }
+    } catch (error: any) {
+      console.error('发送验证码错误:', error);
+      let errorMsg = '发送验证码失败';
+
+      if (error.response && error.response.data) {
+        errorMsg = error.response.data.message || errorMsg;
+
+        // 特定错误处理
+        if (errorMsg.includes('邮箱格式')) {
+          errorMsg = '邮箱格式不正确，请检查后重试';
+        } else if (errorMsg.includes('已被注册')) {
+          errorMsg = '该邮箱已被注册，请使用其他邮箱';
+        } else if (errorMsg.includes('频繁')) {
+          errorMsg = '发送过于频繁，请稍后重试';
+        }
+      }
+
+      ElMessage.error(errorMsg);
+      return false;
+    }
+  },
+
+  // 验证邮箱验证码
+  async verifyEmailCode(email: string, code: string) {
+    try {
+      const response = await apiClient.post('/user/verify-email-code', { email, code });
+
+      if (response.data && response.data.code === 200) {
+        ElMessage.success(response.data.message || '邮箱验证成功');
+        return true;
+      } else {
+        const errorMsg = response.data.message || '验证码验证失败';
+        ElMessage.error(errorMsg);
+        return false;
+      }
+    } catch (error: any) {
+      console.error('验证码验证错误:', error);
+      let errorMsg = '验证码验证失败';
+
+      if (error.response && error.response.data) {
+        errorMsg = error.response.data.message || errorMsg;
+
+        // 特定错误处理
+        if (errorMsg.includes('错误') || errorMsg.includes('过期')) {
+          errorMsg = '验证码错误或已过期，请重新获取';
+        }
+      }
+
+      ElMessage.error(errorMsg);
+      return false;
+    }
   }
 };
 

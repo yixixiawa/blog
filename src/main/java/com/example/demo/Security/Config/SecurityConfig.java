@@ -49,6 +49,8 @@ public class SecurityConfig {
                         .authorizeHttpRequests(authorize -> authorize
                                     // 用户认证相关 - 允许所有方法
                                     .requestMatchers("/user/login", "/user/register", "/user/logout").permitAll()
+                                    // 邮箱验证码相关 - 允许所有方法
+                                    .requestMatchers("/user/send-verification-code", "/user/verify-email-code").permitAll()
 
                                     // 评论查询相关 - 只允许GET
                                     .requestMatchers(HttpMethod.GET, "/comment/list/**", "/comment/count/**")

@@ -66,7 +66,7 @@ import { useRoute, useRouter } from 'vue-router'
 import ContentItem from '@/script/content'
 import { Loading } from '@element-plus/icons-vue'
 import { Calendar, View, Collection } from '@element-plus/icons-vue'
-import BlogHeader from '@/view/components/BlogHeader.vue'
+import BlogHeader from '@/view/backside/components/BlogHeader.vue'
 
 // 定义类型接口
 interface Tag {

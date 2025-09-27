@@ -40,6 +40,8 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
             "/user/login",
             "/user/register",
             "/user/logout",
+            "/user/send-verification-code",
+            "/user/verify-email-code",
             "/upload/**",
             "/files/**",
             "/comment/list/**",

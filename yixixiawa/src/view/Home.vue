@@ -57,8 +57,8 @@ import { ref, onMounted, computed } from "vue"
 import { Loading } from '@element-plus/icons-vue'
 import ContentItem from '@/script/content'
 import TagService from '@/script/Tag'
-import BlogHeader from '@/view/components/BlogHeader.vue'
-import BlogAside from '@/view/components/BlogAside.vue'
+import BlogHeader from '@/view/backside/components/BlogHeader.vue'
+import BlogAside from '@/view/backside/components/BlogAside.vue'
 
 // 定义类型接口
 interface Tag {

@@ -27,6 +27,23 @@ public class RedisUtils {
             return false;
         }
     }
+    
+    /**
+     * 设置带自定义过期时间的缓存
+     * 
+     * @param key 键
+     * @param value 值
+     * @param expireTime 过期时间（秒）
+     */
+    public boolean set(String key, Object value, long expireTime) {
+        try {
+            redisTemplate.opsForValue().set(key, value, expireTime, TimeUnit.SECONDS);
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 
     /**
      * 获取缓存

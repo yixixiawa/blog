@@ -2,10 +2,14 @@ package com.example.demo.Controller;
 
 import com.example.demo.response.Result;
 import com.example.demo.Bean.User;
+import com.example.demo.request.RegisterRequest;
+import com.example.demo.request.EmailVerificationRequest;
+import com.example.demo.request.EmailCodeVerificationRequest;
 import com.example.demo.response.Enum.GeneralStatusCode;
 import com.example.demo.response.Enum.UserStatusCode;
 import com.example.demo.Security.JWT.jwtutils;
 import com.example.demo.Security.Utils.RedisUtils;
+import com.example.demo.Security.Utils.EmailValidation;
 import com.example.demo.Service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -38,31 +42,108 @@ public class UserController {
     @Autowired
     private RedisUtils redisUtils;
 
+    @Autowired
+    private EmailValidation emailValidation;
+
+    @PostMapping("/send-verification-code")
+    @Operation(summary = "发送邮箱验证码", description = "向指定邮箱发送注册验证码")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "发送成功", content = @Content(schema = @Schema(implementation = Result.class))),
+            @ApiResponse(responseCode = "400", description = "邮箱格式错误或发送失败", content = @Content(schema = @Schema(implementation = Result.class)))
+    })
+    public Result<String> sendVerificationCode(@RequestBody EmailVerificationRequest request) {
+        String email = request.getEmail();
+
+        // 邮箱格式验证
+        if (!EmailValidation.isValidEmailFormat(email)) {
+            return Result.of(GeneralStatusCode.BAD_REQUEST, "邮箱格式不正确");
+        }
+
+        // 检查邮箱是否已被注册
+        if (userService.findByEmail(email) != null) {
+            return Result.of(UserStatusCode.CONFLICT, "邮箱已被注册");
+        }
+
+        // 发送验证码
+        if (emailValidation.sendVerificationCode(email)) {
+            return Result.success("验证码已发送，请查收邮件");
+        } else {
+            return Result.of(GeneralStatusCode.BAD_REQUEST, "发送失败，请稍后重试");
+        }
+    }
+
+    @PostMapping("/verify-email-code")
+    @Operation(summary = "验证邮箱验证码", description = "验证用户输入的邮箱验证码是否正确")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "验证成功", content = @Content(schema = @Schema(implementation = Result.class))),
+            @ApiResponse(responseCode = "400", description = "验证码错误或已过期", content = @Content(schema = @Schema(implementation = Result.class)))
+    })
+    public Result<String> verifyEmailCode(@RequestBody EmailCodeVerificationRequest request) {
+        String email = request.getEmail();
+        String code = request.getCode();
+
+        // 参数验证
+        if (!EmailValidation.isValidEmailFormat(email) || code == null || code.trim().isEmpty()) {
+            return Result.of(GeneralStatusCode.BAD_REQUEST, "邮箱或验证码不能为空");
+        }
+
+        // 验证验证码
+        if (emailValidation.verifyCode(email, code)) {
+            return Result.success("邮箱验证成功");
+        } else {
+            return Result.of(GeneralStatusCode.BAD_REQUEST, "验证码错误或已过期");
+        }
+    }
+
     @PostMapping("/register")
-    @Operation(summary = "用户注册", description = "创建新用户账号")
+    @Operation(summary = "用户注册", description = "创建新用户账号（需要先验证邮箱验证码）")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "注册成功", content = @Content(schema = @Schema(implementation = Result.class))),
             @ApiResponse(responseCode = "400", description = "参数错误或用户名已存在", content = @Content(schema = @Schema(implementation = Result.class)))
     })
-    public Result<String> register(@RequestBody User user) {
+    public Result<String> register(@RequestBody RegisterRequest req) {
         // 参数验证
-        if (user.getUsername() == null || user.getUsername().trim().isEmpty() ||
-                user.getPassword() == null || user.getPassword().trim().isEmpty()) {
-            return Result.of(GeneralStatusCode.BAD_REQUEST);
+        if (req.getUsername() == null || req.getUsername().trim().isEmpty() ||
+                req.getPassword() == null || req.getPassword().trim().isEmpty() ||
+                req.getEmail() == null || req.getEmail().trim().isEmpty() ||
+                req.getCode() == null || req.getCode().trim().isEmpty()) {
+            return Result.of(GeneralStatusCode.BAD_REQUEST, "用户名、密码、邮箱和验证码不能为空");
+        }
+
+        // 邮箱格式验证
+        if (!EmailValidation.isValidEmailFormat(req.getEmail())) {
+            return Result.of(GeneralStatusCode.BAD_REQUEST, "邮箱格式不正确");
+        }
+
+        // 验证邮箱验证码
+        if (!emailValidation.verifyCode(req.getEmail(), req.getCode())) {
+            return Result.of(GeneralStatusCode.BAD_REQUEST, "验证码错误或已过期");
         }
 
         // 检查用户名是否已存在
-        if (userService.findByUsername(user.getUsername()) != null) {
-            return Result.of(UserStatusCode.CONFLICT);
+        if (userService.findByUsername(req.getUsername()) != null) {
+            return Result.of(UserStatusCode.CONFLICT, "用户名已存在");
         }
-        // 加密密码并保存用户
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
+
+        // 检查邮箱是否已被注册
+        if (userService.findByEmail(req.getEmail()) != null) {
+            return Result.of(UserStatusCode.CONFLICT, "邮箱已被注册");
+        }
+
+        // 构造User对象
+        User user = new User();
+        user.setUsername(req.getUsername());
+        user.setPassword(req.getPassword());
+        user.setEmail(req.getEmail());
+        // 其他字段可按需设置
+
+        // 保存用户
         userService.save(user);
 
-        // 将用户信息存入Redis缓存
+        // 生成并存储JWT token
         jwtutils.generateToken(user.getUsername());
 
-        return Result.of(UserStatusCode.REGISTER_SUCCESS);
+        return Result.of(UserStatusCode.REGISTER_SUCCESS, "注册成功");
     }
 
     @PostMapping("/login")

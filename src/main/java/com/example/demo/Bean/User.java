@@ -20,25 +20,26 @@ public class User {
 
     @Schema(description = "密码", example = "password123", required = true)
     private String password;
-    
+
     @Schema(description = "邮箱", example = "user@example.com")
     private String email;
-    
+
     @Schema(description = "头像URL", example = "https://example.com/avatar.jpg")
     private String avatar;
-    
+
     @Schema(description = "创建时间", example = "2023-01-01 12:00:00")
     private String createTime;
-    
+
     @Schema(description = "更新时间", example = "2023-01-01 12:00:00")
     private String updateTime;
-    
+
     @Schema(description = "最后登录时间", example = "2023-01-01 12:00:00")
     private String lastLogin;
-    
+
     @Schema(description = "是否激活", example = "true")
     private Boolean isActive;
-    
+
     @Schema(description = "角色", example = "user")
     private String role;
+
 }
