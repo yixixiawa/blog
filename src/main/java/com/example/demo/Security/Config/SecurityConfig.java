@@ -50,7 +50,8 @@ public class SecurityConfig {
                                     // 用户认证相关 - 允许所有方法
                                     .requestMatchers("/user/login", "/user/register", "/user/logout").permitAll()
                                     // 邮箱验证码相关 - 允许所有方法
-                                    .requestMatchers("/user/send-verification-code", "/user/verify-email-code").permitAll()
+                                    .requestMatchers("/user/send-verification-code", "/user/verify-email-code")
+                                    .permitAll()
 
                                     // 评论查询相关 - 只允许GET
                                     .requestMatchers(HttpMethod.GET, "/comment/list/**", "/comment/count/**")
@@ -59,15 +60,14 @@ public class SecurityConfig {
                                     // 内容查询相关 - 只允许GET
                                     .requestMatchers(HttpMethod.GET, "/content", "/content/**").permitAll()
 
-                                    // 标签相关 - 精确控制
+                                    // 标签相关 - 精确控制（所有标签相关配置放在一起）
                                     .requestMatchers(HttpMethod.GET, "/tag", "/tag/**").permitAll()
-
-                                    // 文件上传相关 - 允许所有方法
-                                    .requestMatchers("/upload/**", "/files/**").authenticated()
-                                    // 标签相关 - 精确控制
-                                    .requestMatchers(HttpMethod.POST, "/tag/**").authenticated()
+                                    .requestMatchers(HttpMethod.POST, "/tag", "/tag/**").authenticated()
                                     .requestMatchers(HttpMethod.PUT, "/tag/**").authenticated()
                                     .requestMatchers(HttpMethod.DELETE, "/tag/**").authenticated()
+
+                                    // 文件上传相关 - 需要认证
+                                    .requestMatchers("/upload/**", "/files/**").authenticated()
 
                                     // 其他所有请求都需要认证
                                     .anyRequest().authenticated());
