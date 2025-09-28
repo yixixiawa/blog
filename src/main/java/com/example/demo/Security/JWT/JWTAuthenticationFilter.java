@@ -43,15 +43,15 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
             "/user/send-verification-code",
             "/user/verify-email-code",
             "/upload/**",
-            "/files/**",
+            "/files/**"
+    };
+
+    // GET方法的白名单路径 - 只读操作不需要认证
+    private static final String[] GET_WHITELIST_PATHS = {
             "/comment/list/**",
             "/comment/count/**",
             "/content",
-            "/content/**"
-    };
-
-    // GET方法的白名单路径
-    private static final String[] GET_WHITELIST_PATHS = {
+            "/content/**",
             "/tag",
             "/tag/**"
     };
@@ -80,26 +80,45 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
         String token = extractTokenFromRequest(request);
         boolean isAuthenticated = false;
 
+        logger.info("🔍 请求分析 - Method: {}, Path: {}, Token存在: {}", method, requestPath, token != null);
+        System.out.println("🔍 请求分析 - Method: " + method + ", Path: " + requestPath + ", Token存在: " + (token != null));
+
         try {
-            if (token != null && jwtUtils.validateToken(token)) {
-                String username = jwtUtils.getUsernameFromToken(token);
+            if (token != null) {
+                logger.info("🔑 开始验证Token: {}...", token.substring(0, Math.min(20, token.length())));
+                System.out.println("🔑 开始验证Token: " + token.substring(0, Math.min(20, token.length())) + "...");
 
-                // 检查Redis中是否有该token
-                String redisToken = (String) redisUtils.get("token:" + username);
+                if (jwtUtils.validateToken(token)) {
+                    String username = jwtUtils.getUsernameFromToken(token);
+                    logger.info("✅ JWT验证成功，用户: {}", username);
+                    System.out.println("✅ JWT验证成功，用户: " + username);
 
-                if (redisToken != null && redisToken.equals(token)) {
-                    // 创建认证对象，假设所有用户都有USER角色
-                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                            username, null, Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER")));
+                    // 检查Redis中是否有该token
+                    String redisToken = (String) redisUtils.get("token:" + username);
+                    logger.info("🔍 Redis检查 - 用户: {}, Redis中token存在: {}", username, redisToken != null);
+                    System.out.println("🔍 Redis检查 - 用户: " + username + ", Redis中token存在: " + (redisToken != null));
 
-                    // 设置到Spring Security上下文
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
-                    SecurityUtils.logSuccessfulAuthentication(request, username);
-                    isAuthenticated = true;
+                    if (redisToken != null && redisToken.equals(token)) {
+                        // 创建认证对象，假设所有用户都有USER角色
+                        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                                username, null, Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER")));
+
+                        // 设置到Spring Security上下文
+                        SecurityContextHolder.getContext().setAuthentication(authentication);
+                        logger.info("🎉 认证成功! 用户: {} 已设置到Security上下文", username);
+                        System.out.println("🎉 认证成功! 用户: " + username + " 已设置到Security上下文");
+                        isAuthenticated = true;
+                    } else {
+                        logger.warn("❌ Redis验证失败 - 用户: {}, token不匹配或不存在", username);
+                        System.out.println("❌ Redis验证失败 - 用户: " + username + ", token不匹配或不存在");
+                    }
                 } else {
-                    logger.warn("Redis中未找到有效的token，用户可能已登出 - IP: {}, Path: {} {}", clientIp, method, requestPath);
-                    SecurityUtils.logAuthenticationFailure(request, "Token not found in Redis", token);
+                    logger.warn("❌ JWT验证失败 - token无效或已过期");
+                    System.out.println("❌ JWT验证失败 - token无效或已过期");
                 }
+            } else {
+                logger.info("ℹ️ 请求中未找到Authorization头");
+                System.out.println("ℹ️ 请求中未找到Authorization头");
             }
 
             // 记录非法操作尝试

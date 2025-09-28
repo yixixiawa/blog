@@ -10,14 +10,14 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
-    
+
     @Override
     public User findByUsername(String username) {
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("username", username);
         return this.getOne(queryWrapper);
     }
-    
+
     @Override
     public User findByEmail(String email) {
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();

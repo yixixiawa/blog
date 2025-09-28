@@ -11,7 +11,7 @@ interface RegisterCredentials {
   username: string;
   email: string;
   password: string;
-  verificationCode?: string; // 添加验证码字段
+  code: string; // 修改字段名匹配后端
 }
 
 interface EmailVerificationRequest {
@@ -128,9 +128,7 @@ const UserService = {
   // 用户注册
   async register(credentials: RegisterCredentials): Promise<UserResponse> {
     try {
-      console.log('发送注册请求:', credentials); // 调试日志
       const response = await apiClient.post('/user/register', credentials);
-      console.log('注册响应:', response); // 调试日志
 
       // 注册成功状态码是201(Created)
       if (response.data && response.data.code === 201) {

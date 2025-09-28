@@ -27,11 +27,11 @@ spring:
           min-idle: 5
 
     # 邮件配置
-  mail:
-    host: smtp.gmail.com
+    mail:
+    host: smtp.qq.com
     port: 587
     username: tothewhisper@qq.com
-    password: fwvtavlxpherchea
+    password: xrmtkfzqzpxjciab
     properties:
       mail:
         smtp:

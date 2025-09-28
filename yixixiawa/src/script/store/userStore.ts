@@ -27,7 +27,7 @@ const useUserStore = defineStore('user', () => {
         isLoggedIn.value = true;
 
         // 设置 axios 请求头中的 Authorization
-        apiClient.defaults.headers.common['Authorization'] = `BearerAuth ${newToken}`;
+        apiClient.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
 
         // 存储到 localStorage 以持久化用户会话
         localStorage.setItem('auth_token', newToken);
@@ -46,7 +46,7 @@ const useUserStore = defineStore('user', () => {
                 isLoggedIn.value = true;
 
                 // 恢复 axios 请求头中的 Authorization
-                apiClient.defaults.headers.common['Authorization'] = `BearerAuth ${storedToken}`;
+                apiClient.defaults.headers.common['Authorization'] = `Bearer ${storedToken}`;
 
                 return true;
             } catch (e) {

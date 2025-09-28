@@ -106,7 +106,7 @@ const registerRules = {
     ],
     emailcode: [
         { required: true, message: '请输入验证码', trigger: 'blur' },
-        { len: 6, message: '验证码长度为6位', trigger: 'blur' }
+        { len: 10, message: '验证码长度为10位', trigger: 'blur' }
     ],
     password: [
         { required: true, message: '请输入密码', trigger: 'blur' },
@@ -208,7 +208,7 @@ const handleRegister = async () => {
             username: registerForm.username,
             email: registerForm.email,
             password: registerForm.password,
-            verificationCode: registerForm.emailcode
+            code: registerForm.emailcode
         })
 
         if (result) {

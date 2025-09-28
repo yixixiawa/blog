@@ -108,9 +108,7 @@ public class UserController {
                 req.getEmail() == null || req.getEmail().trim().isEmpty() ||
                 req.getCode() == null || req.getCode().trim().isEmpty()) {
             return Result.of(GeneralStatusCode.BAD_REQUEST, "用户名、密码、邮箱和验证码不能为空");
-        }
-
-        // 邮箱格式验证
+        } // 邮箱格式验证
         if (!EmailValidation.isValidEmailFormat(req.getEmail())) {
             return Result.of(GeneralStatusCode.BAD_REQUEST, "邮箱格式不正确");
         }
@@ -120,20 +118,29 @@ public class UserController {
             return Result.of(GeneralStatusCode.BAD_REQUEST, "验证码错误或已过期");
         }
 
-        // 检查用户名是否已存在
-        if (userService.findByUsername(req.getUsername()) != null) {
-            return Result.of(UserStatusCode.CONFLICT, "用户名已存在");
+        // 检查邮箱是否已被注册
+        User existingEmailUser = userService.findByEmail(req.getEmail());
+        System.out.println("检查邮箱: " + req.getEmail() + ", 查询结果: " + existingEmailUser);
+        if (existingEmailUser != null) {
+            System.out.println(
+                    "找到已存在邮箱用户，用户ID: " + existingEmailUser.getUserId() + ", 邮箱: " + existingEmailUser.getEmail());
+            return Result.of(UserStatusCode.CONFLICT, "邮箱已被注册");
         }
 
-        // 检查邮箱是否已被注册
-        if (userService.findByEmail(req.getEmail()) != null) {
-            return Result.of(UserStatusCode.CONFLICT, "邮箱已被注册");
+        // 检查用户名是否已存在
+        User existingUsernameUser = userService.findByUsername(req.getUsername());
+        System.out.println("检查用户名: " + req.getUsername() + ", 查询结果: " + existingUsernameUser);
+        if (existingUsernameUser != null) {
+            System.out.println("找到已存在用户名用户，用户ID: " + existingUsernameUser.getUserId() + ", 用户名: "
+                    + existingUsernameUser.getUsername());
+            return Result.of(UserStatusCode.CONFLICT, "用户名已存在");
         }
 
         // 构造User对象
         User user = new User();
         user.setUsername(req.getUsername());
-        user.setPassword(req.getPassword());
+        // 加密密码
+        user.setPassword(passwordEncoder.encode(req.getPassword()));
         user.setEmail(req.getEmail());
         // 其他字段可按需设置
 

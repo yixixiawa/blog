@@ -26,12 +26,12 @@ spring:
           max-idle: 10
           min-idle: 5
 
-  # 邮件配置
+  # 邮件配置 - QQ邮箱
   mail:
-    host: smtp.gmail.com
+    host: smtp.qq.com
     port: 587
     username: tothewhisper@qq.com
-    password: fwvtavlxpherchea
+    password: xrmtkfzqzpxjciab  # 这应该是QQ邮箱的授权码，不是登录密码
     properties:
       mail:
         smtp:
