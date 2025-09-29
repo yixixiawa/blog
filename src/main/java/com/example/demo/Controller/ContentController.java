@@ -74,38 +74,49 @@ public class ContentController {
     @SecurityRequirement(name = "bearerAuth")
     public Result<Content> createContent(@RequestBody Map<String, Object> requestBody) {
         try {
+            logger.info("接收到创建文章请求: {}", requestBody);
+
             // 输入验证
             if (requestBody == null || !requestBody.containsKey("title") || !requestBody.containsKey("content")) {
+                logger.warn("参数验证失败 - 缺少必要字段: requestBody={}", requestBody != null ? "存在但缺少字段" : "为空");
                 return Result.of(ContentStatusCode.PARAM_ERROR);
             }
 
             Content content = extractContentFromRequest(requestBody);
             List<Integer> tagIds = extractTagIdsFromRequest(requestBody);
 
+            logger.info("解析后的文章对象: title={}, content长度={}, tagIds={}",
+                    content.getTitle(),
+                    content.getContent() != null ? content.getContent().length() : 0,
+                    tagIds);
+
             // 验证标签ID是否存在
             if (tagIds != null && !tagIds.isEmpty()) {
                 for (Integer tagId : tagIds) {
                     if (tagService.getById(tagId) == null) {
+                        logger.warn("标签ID验证失败: {}", tagId);
                         return Result.of(ContentStatusCode.PARAM_ERROR);
                     }
                 }
             }
 
-            LocalDateTime now = LocalDateTime.now();
-            content.setCreateTime(now.format(DATE_FORMATTER));
-            content.setUpdateTime(now.format(DATE_FORMATTER));
+            // 不手动设置create_time和update_time，让数据库自动处理
             content.setUserId(1);
 
+            logger.info("准备保存文章到数据库: {}", content);
             boolean result = contentService.save(content);
 
             if (result && tagIds != null && !tagIds.isEmpty()) {
+                logger.info("保存文章成功，开始添加标签关联: contentId={}, tagIds={}", content.getId(), tagIds);
                 contentTagService.addContentTags(content.getId(), tagIds);
             }
 
+            logger.info("文章创建完成: result={}, contentId={}", result, content.getId());
             return result ? Result.of(ContentStatusCode.SUCCESS, content)
                     : Result.of(ContentStatusCode.INTERNAL_ERROR);
         } catch (Exception e) {
-            logger.error("添加文章时发生错误: {}", e.getMessage());
+            logger.error("添加文章时发生错误: ", e);
+            logger.error("错误详情: message={}, cause={}", e.getMessage(), e.getCause());
             return Result.of(ContentStatusCode.INTERNAL_ERROR);
         }
     }

@@ -60,6 +60,11 @@ public class SecurityConfig {
                                     // 内容查询相关 - 只允许GET
                                     .requestMatchers(HttpMethod.GET, "/content", "/content/**").permitAll()
 
+                                    // 内容管理相关 - 需要认证（POST、PUT、DELETE）
+                                    .requestMatchers(HttpMethod.POST, "/content", "/content/**").authenticated()
+                                    .requestMatchers(HttpMethod.PUT, "/content/**").authenticated()
+                                    .requestMatchers(HttpMethod.DELETE, "/content/**").authenticated()
+
                                     // 标签相关 - 精确控制（所有标签相关配置放在一起）
                                     .requestMatchers(HttpMethod.GET, "/tag", "/tag/**").permitAll()
                                     .requestMatchers(HttpMethod.POST, "/tag", "/tag/**").authenticated()
