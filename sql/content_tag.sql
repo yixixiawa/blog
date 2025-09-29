@@ -1,17 +1,9 @@
-create table content_tag
-(
-    content_id  bigint                             not null,
-    tag_id      int                                not null,
-    create_time datetime default CURRENT_TIMESTAMP null,
-    primary key (content_id, tag_id),
-    constraint content_tag_ibfk_1
-        foreign key (content_id) references content (id)
-            on delete cascade,
-    constraint content_tag_ibfk_2
-        foreign key (tag_id) references tag (tag_id)
-            on delete cascade
-);
-
-create index tag_id
-    on content_tag (tag_id);
-
+CREATE TABLE IF NOT EXISTS content_tag (
+    content_id BIGINT NOT NULL,
+    tag_id INT NOT NULL,
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (content_id, tag_id),
+    CONSTRAINT content_tag_ibfk_1 FOREIGN KEY (content_id) REFERENCES content (id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT content_tag_ibfk_2 FOREIGN KEY (tag_id) REFERENCES tag (tag_id) ON DELETE CASCADE ON UPDATE CASCADE,
+    INDEX idx_tag_id (tag_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;

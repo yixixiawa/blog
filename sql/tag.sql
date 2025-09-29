@@ -1,17 +1,14 @@
-create table tag (
-    tag_id int auto_increment primary key,
-    tag_name varchar(30) not null,
-    tag_alias varchar(30) null,
-    description varchar(255) null,
-    create_time datetime default CURRENT_TIMESTAMP null,
-    update_time datetime default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP,
-    is_active tinyint(1) default 1 null,
-    icon varchar(255) null comment '标签图标',
-    color varchar(50) null comment '标签颜色',
-    display_order int default 0 null comment '显示顺序',
-    constraint uk_tag_name unique (tag_name)
-);
-
-create index idx_tag_name on tag (tag_name);
-
-create index idx_tag_active_order on tag (is_active, display_order);
+CREATE TABLE IF NOT EXISTS tag (
+    tag_id INT AUTO_INCREMENT PRIMARY KEY,
+    tag_name VARCHAR(30) NOT NULL UNIQUE,
+    tag_alias VARCHAR(30) DEFAULT NULL,
+    description VARCHAR(255) DEFAULT NULL,
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    icon VARCHAR(255) DEFAULT NULL COMMENT '标签图标',
+    color VARCHAR(50) DEFAULT NULL COMMENT '标签颜色',
+    display_order INT NOT NULL DEFAULT 0 COMMENT '显示顺序',
+    INDEX idx_tag_name (tag_name),
+    INDEX idx_tag_active_order (is_active, display_order)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
