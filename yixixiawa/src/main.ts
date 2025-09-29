@@ -6,6 +6,8 @@ import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import './style.css'
+import './utils/apiTest' // 引入API测试
+import './utils/contentDebug' // 引入Content API调试工具
 
 const app = createApp(App)
 const pinia = createPinia()

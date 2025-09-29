@@ -22,6 +22,13 @@ const TagService = {
   getAllTags() {
     return apiClient.get('/tag').then(response => {
       console.log("Raw tag response:", response);
+
+      // 检查是否返回了HTML而不是JSON
+      if (typeof response.data === 'string' && response.data.includes('<!doctype html>')) {
+        console.error("Received HTML response instead of JSON");
+        throw new Error("服务器返回了HTML页面，可能是路由配置问题");
+      }
+
       if (response.data && response.data.code === 200) {
         const tags = response.data.data || [];
         // 转换数据格式以匹配前端期望的格式
@@ -44,6 +51,10 @@ const TagService = {
       }
     }).catch(error => {
       console.error("Get tags error:", error);
+      // 如果是HTML响应错误，提供更明确的错误信息
+      if (error.message.includes("HTML页面")) {
+        throw new Error("API服务连接失败，请检查服务器状态");
+      }
       throw error;
     });
   },
@@ -64,6 +75,13 @@ const TagService = {
   createTag(tag: Partial<TagName>) {
     return apiClient.post('/tag', tag).then(response => {
       console.log("Create tag response:", response);
+
+      // 检查是否返回了HTML而不是JSON
+      if (typeof response.data === 'string' && response.data.includes('<!doctype html>')) {
+        console.error("Received HTML response instead of JSON for create tag");
+        throw new Error("创建标签失败：服务器返回了HTML页面，可能是路由配置问题");
+      }
+
       // 统一使用200作为成功状态码
       if (response.data && response.data.code === 200) {
         return response.data.data;
@@ -75,6 +93,12 @@ const TagService = {
       }
     }).catch(error => {
       console.error("Create tag error:", error);
+
+      // 特殊处理HTML响应错误
+      if (error.message.includes("HTML页面")) {
+        throw new Error("创建标签失败：API服务连接失败");
+      }
+
       // 如果是axios错误，提取响应中的错误信息
       if (error.response && error.response.data) {
         const errorMessage = error.response.data.message ||

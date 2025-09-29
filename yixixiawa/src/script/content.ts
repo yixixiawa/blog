@@ -127,10 +127,41 @@ const ContentService = {
   // 后台管理 - 新增文章
   addArticle(article: ContentItem) {
     setupAuthHeader();
+    console.log('🚀 准备发送新增文章请求:', article);
+    console.log('🔑 当前认证token:', localStorage.getItem('auth_token') ? '存在' : '不存在');
+
     return apiClient.post('/content', article)
-      .then(response => normalizeResponse(response))
+      .then(response => {
+        console.log('✅ 新增文章成功响应:', response);
+        return normalizeResponse(response);
+      })
       .catch(error => {
-        console.error("新增文章错误:", error);
+        console.error('❌ 新增文章错误详情:', {
+          message: error.message,
+          status: error.response?.status,
+          statusText: error.response?.statusText,
+          data: error.response?.data,
+          config: {
+            url: error.config?.url,
+            method: error.config?.method,
+            headers: error.config?.headers
+          }
+        });
+
+        // 特殊处理500错误
+        if (error.response?.status === 500) {
+          console.error('🔥 500内部服务器错误 - 可能的原因:');
+          console.error('   1. 数据库连接问题');
+          console.error('   2. 数据验证失败');
+          console.error('   3. 服务端代码异常');
+          console.error('   4. 认证/授权问题');
+
+          // 尝试解析错误信息
+          if (typeof error.response.data === 'string' && error.response.data.includes('<!doctype html>')) {
+            throw new Error('服务器返回HTML页面而不是JSON，可能是路由配置问题');
+          }
+        }
+
         throw error;
       });
   },

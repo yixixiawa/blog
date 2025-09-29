@@ -19,6 +19,15 @@ const apiClient = axios.create({
 // 请求拦截器 - 添加认证token
 apiClient.interceptors.request.use(
   (config) => {
+    // 调试信息
+    console.log('Axios request config:', {
+      method: config.method,
+      url: config.url,
+      baseURL: config.baseURL,
+      fullURL: `${config.baseURL}${config.url}`,
+      headers: config.headers
+    });
+
     // 登录请求不添加token
     if (config.url === '/user/login' || config.url === '/user/register') {
       return config;
@@ -31,6 +40,7 @@ apiClient.interceptors.request.use(
     return config;
   },
   (error) => {
+    console.error('Request interceptor error:', error);
     return Promise.reject(error);
   }
 );
@@ -38,9 +48,23 @@ apiClient.interceptors.request.use(
 // 响应拦截器 - 处理常见错误
 apiClient.interceptors.response.use(
   (response) => {
+    console.log('Axios response:', {
+      status: response.status,
+      statusText: response.statusText,
+      url: response.config.url,
+      data: response.data
+    });
     return response;
   },
   (error) => {
+    console.error('Axios error:', {
+      message: error.message,
+      status: error.response?.status,
+      statusText: error.response?.statusText,
+      url: error.config?.url,
+      data: error.response?.data
+    });
+
     // 忽略登录相关请求和标签相关请求的错误处理，让具体的服务处理
     const isAuthRequest = error.config && (error.config.url === '/user/login' || error.config.url === '/user/register');
     const isTagRequest = error.config && error.config.url && error.config.url.includes('/tag');
