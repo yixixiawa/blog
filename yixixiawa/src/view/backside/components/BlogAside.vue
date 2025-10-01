@@ -1,5 +1,5 @@
 <template>
-    <el-aside width="220px" class="blog-aside">
+    <div class="blog-aside">
         <el-menu :default-active="selectedTag" class="sidebar-menu" @select="handleTagSelect">
             <el-menu-item index="all">
                 <el-icon>
@@ -17,7 +17,7 @@
                 </div>
             </el-menu-item>
         </el-menu>
-    </el-aside>
+    </div>
 </template>
 
 <script setup lang="ts">

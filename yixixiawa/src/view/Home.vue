@@ -2,14 +2,26 @@
     <div :class="theme">
         <el-container class="home-container">
             <el-header>
-                <BlogHeader v-model:theme="theme" :title="'yixixiawa\'s blog'" />
+                <BlogHeader v-model:theme="theme" :title="'yixixiawa\'s blog'" :is-mobile="isMobile"
+                    :show-mobile-menu="true" @toggle-menu="toggleDrawer" />
             </el-header>
+
             <el-container>
-                <el-aside width="220px">
+                <!-- 桌面端侧边栏 -->
+                <el-aside v-if="!isMobile" width="220px" class="desktop-aside">
                     <BlogAside :tags="tags" :selected-tag="selectedTag" :get-tag-article-count="getTagArticleCount"
                         @tag-select="handleTagSelect" />
                 </el-aside>
+
+                <!-- 移动端抽屉 -->
+                <el-drawer v-model="drawerVisible" :direction="'ltr'" :size="280" :with-header="true" title="导航菜单"
+                    class="mobile-drawer">
+                    <BlogAside :tags="tags" :selected-tag="selectedTag" :get-tag-article-count="getTagArticleCount"
+                        @tag-select="handleTagSelect" />
+                </el-drawer>
+
                 <el-main class="content-container">
+                    <!-- ...existing content... -->
                     <el-row :gutter="20">
                         <el-col v-for="item in filteredContent" :key="item.id" :xs="24" :sm="24" :md="24" :lg="12">
                             <el-card class="content-card" shadow="hover">
@@ -53,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from "vue"
+import { ref, onMounted, computed, onUnmounted } from "vue"
 import { Loading } from '@element-plus/icons-vue'
 import ContentItem from '@/script/content'
 import TagService from '@/script/Tag'
@@ -85,6 +97,23 @@ const loading = ref<boolean>(false);
 const error = ref<string>('');
 const selectedTag = ref<string>('all');
 const theme = ref<string>('light');
+const windowWidth = ref<number>(window.innerWidth);
+const drawerVisible = ref<boolean>(false);
+
+const handleResize = () => {
+    windowWidth.value = window.innerWidth;
+    // 桌面端自动关闭抽屉
+    if (windowWidth.value >= 660) {
+        drawerVisible.value = false;
+    }
+};
+
+const toggleDrawer = () => {
+    drawerVisible.value = !drawerVisible.value;
+};
+
+
+const isMobile = computed(() => windowWidth.value < 660);
 
 // 计算属性
 const currentTagInfo = computed((): Tag | null => {
@@ -163,6 +192,11 @@ async function handleTagSelect(tagId: string): Promise<void> {
             await getContentByTag(numericTagId);
         }
     }
+
+    // 移动端选择标签后关闭抽屉
+    if (isMobile.value) {
+        drawerVisible.value = false;
+    }
 }
 
 function getTagArticleCount(tagId: number): number {
@@ -186,8 +220,11 @@ function getTagArticleCount(tagId: number): number {
 
 // 生命周期钩子
 onMounted(async () => {
+    // 添加窗口大小监听
+    window.addEventListener('resize', handleResize);
+    handleResize(); // 初始化
+
     try {
-        // 并行获取文章和标签数据
         await Promise.all([
             getContentData(),
             getTagData()
@@ -196,6 +233,10 @@ onMounted(async () => {
         console.error('初始化数据失败:', err);
         error.value = '初始化数据失败，请刷新页面重试';
     }
+});
+
+onUnmounted(() => {
+    window.removeEventListener('resize', handleResize);
 });
 </script>
 

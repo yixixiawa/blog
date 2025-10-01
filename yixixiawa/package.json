@@ -25,7 +25,8 @@
     "sass": "^1.85.0",
     "vue": "^3.5.13",
     "vue-router": "^4.5.0",
-    "vuepress-theme-hope": "^2.0.0-rc.88"
+    "vuepress-theme-hope": "^2.0.0-rc.88",
+    "wordpress": "^1.4.2"
   },
   "devDependencies": {
     "@types/node": "^20.11.24",

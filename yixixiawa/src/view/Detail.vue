@@ -131,7 +131,7 @@ const getDetailData = async () => {
 
 // 返回上一页
 const goBack = () => {
-  router.back()
+  router.push({ name: 'Home' })
 }
 
 // 格式化日期

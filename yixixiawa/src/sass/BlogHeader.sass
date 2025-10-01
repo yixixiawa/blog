@@ -27,6 +27,40 @@
         align-items: center
         gap: 15px
 
+        // 移动端菜单触发器
+        .mobile-menu-trigger
+            display: flex
+            align-items: center
+            gap: 8px
+            padding: 8px 12px
+            background: rgba(255, 255, 255, 0.15)
+            -webkit-backdrop-filter: blur(10px)
+            backdrop-filter: blur(10px)
+            border: 1px solid rgba(255, 255, 255, 0.2)
+            border-radius: 20px
+            cursor: pointer
+            transition: all 0.3s ease
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1)
+            font-size: 13px
+            font-weight: 500
+            color: inherit
+
+            &:hover
+                background: rgba(255, 255, 255, 0.25)
+                transform: translateY(-1px)
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15)
+
+            .menu-icon
+                font-size: 16px
+                color: inherit
+                opacity: 0.8
+
+            .trigger-text
+                color: inherit
+                white-space: nowrap
+                font-weight: 500
+                opacity: 0.9
+
         .back-button-container
             display: flex
             align-items: center
@@ -67,8 +101,25 @@
     h1
         color: #fff
 
+    .actions-container
+        .mobile-menu-trigger
+            background: rgba(0, 0, 0, 0.25)
+            border: 1px solid rgba(255, 255, 255, 0.15)
+            color: rgba(255, 255, 255, 0.9)
+
+            &:hover
+                background: rgba(0, 0, 0, 0.4)
+                transform: translateY(-1px)
+
+            .menu-icon
+                color: rgba(255, 255, 255, 0.8)
+
+            .trigger-text
+                color: rgba(255, 255, 255, 0.9)
+
 // 按钮样式
 :deep(.el-button)
+    -webkit-backdrop-filter: blur(5px)
     backdrop-filter: blur(5px)
     border: 1px solid rgba(255, 255, 255, 0.2)
     &:hover
@@ -83,9 +134,31 @@
         .actions-container
             gap: 10px
 
+            .mobile-menu-trigger
+                padding: 6px 10px
+                font-size: 12px
+                border-radius: 16px
+
+                .menu-icon
+                    font-size: 14px
+
+                .trigger-text
+                    font-size: 12px
+
 @media screen and (max-width: 480px)
     .blog-header
         padding: 0 10px
 
         h1
             font-size: 1.2rem
+
+        .actions-container
+            .mobile-menu-trigger
+                padding: 5px 8px
+                gap: 4px
+
+                .trigger-text
+                    display: none // 在很小的屏幕上隐藏文字，只显示图标
+
+                .menu-icon
+                    font-size: 16px
