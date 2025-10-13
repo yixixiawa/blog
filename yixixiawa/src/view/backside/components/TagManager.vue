@@ -35,7 +35,7 @@
                     <el-input v-model="tagForm.tagAlias" placeholder="请输入标签别名"></el-input>
                 </el-form-item>
                 <el-form-item label="描述" prop="description">
-                    <el-input v-model="tagForm.description" placeholder="请输入标签描述"></el-input>
+                    <el-input v-model="tagForm.description" placeholder="请输入标签描述（默认：no description）"></el-input>
                 </el-form-item>
                 <el-form-item label="颜色" prop="color">
                     <el-color-picker v-model="tagForm.color"></el-color-picker>
@@ -101,7 +101,7 @@ const openTagForm = () => {
         id: null,
         tagName: '',
         tagAlias: '',
-        description: '',
+        description: 'no description',
         color: '#409EFF'
     }
     tagFormVisible.value = true
@@ -152,7 +152,7 @@ const saveTag = async () => {
             const requestData = {
                 tagName: tagForm.value.tagName,
                 tagAlias: tagForm.value.tagAlias,
-                description: tagForm.value.description,
+                description: tagForm.value.description || 'no description',
                 color: tagForm.value.color,
                 isActive: true
             }

@@ -3,8 +3,20 @@
     <!-- 头部部分 -->
     <el-header class="header">
       <div class="header-left">
-        <h1>后台管理系统</h1>
-        <div class="nav-buttons">
+        <h1 class="title">{{ isMobile ? '后台管理' : '后台管理系统' }}</h1>
+        
+        <!-- 移动端汉堡菜单 -->
+        <el-button 
+          v-if="isMobile" 
+          class="mobile-menu-toggle"
+          type="text"
+          @click="showMobileMenu = !showMobileMenu"
+        >
+          <el-icon><Menu /></el-icon>
+        </el-button>
+        
+        <!-- 桌面端导航按钮 -->
+        <div v-if="!isMobile" class="nav-buttons">
           <el-button type="text" @click="router.push('/backside/articlemanager')" class="nav-button"
             :class="{ active: isActive('articlemanager') }">
             文章管理
@@ -15,11 +27,12 @@
           </el-button>
         </div>
       </div>
+      
       <div class="header-right">
         <el-dropdown>
           <span class="user-info">
-            <el-avatar :size="32" :src="avatarUrl" />
-            <span>{{ username }}</span>
+            <el-avatar :size="isMobile ? 28 : 32" :src="avatarUrl" />
+            <span v-if="!isMobile || !isVerySmall">{{ username }}</span>
           </span>
           <template #dropdown>
             <el-dropdown-menu>
@@ -30,6 +43,32 @@
       </div>
     </el-header>
 
+    <!-- 移动端导航抽屉 -->
+    <el-drawer
+      v-model="showMobileMenu"
+      title="导航菜单"
+      direction="ltr"
+      size="280px"
+      class="mobile-nav-drawer"
+    >
+      <div class="mobile-nav-content">
+        <el-menu
+          :default-active="currentRoute"
+          class="mobile-nav-menu"
+          @select="handleMobileMenuSelect"
+        >
+          <el-menu-item index="articlemanager">
+            <el-icon><Document /></el-icon>
+            <span>文章管理</span>
+          </el-menu-item>
+          <el-menu-item index="tagsmanager">
+            <el-icon><Collection /></el-icon>
+            <span>标签管理</span>
+          </el-menu-item>
+        </el-menu>
+      </div>
+    </el-drawer>
+
     <el-main class="main-content">
       <router-view />
     </el-main>
@@ -37,9 +76,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Menu, Document, Collection } from '@element-plus/icons-vue'
 import content from '@/script/content'
 import user from '@/script/user'
 import { removePrivateRoutes } from '@/script/router'
@@ -49,6 +89,26 @@ const router = useRouter()
 const userStore = useUserStore()
 const username = ref('')
 const avatarUrl = ref('https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png')
+const showMobileMenu = ref(false)
+
+// 响应式检测
+const isMobile = computed(() => {
+  if (typeof window === 'undefined') return false
+  return window.innerWidth <= 768
+})
+
+const isVerySmall = computed(() => {
+  if (typeof window === 'undefined') return false
+  return window.innerWidth <= 480
+})
+
+// 当前路由
+const currentRoute = computed(() => {
+  const path = router.currentRoute.value.path
+  if (path.includes('articlemanager')) return 'articlemanager'
+  if (path.includes('tagsmanager')) return 'tagsmanager'
+  return ''
+})
 
 // 获取用户信息
 onMounted(() => {
@@ -63,6 +123,12 @@ onMounted(() => {
 // 判断当前路由是否激活
 const isActive = (routeName: string) => {
   return router.currentRoute.value.path.includes(routeName)
+}
+
+// 处理移动端菜单选择
+const handleMobileMenuSelect = (index: string) => {
+  showMobileMenu.value = false
+  router.push(`/backside/${index}`)
 }
 
 // 文章相关数据
@@ -178,10 +244,11 @@ const handleLogout = async () => {
 <style lang="sass">
 @use '@/sass/backsidepage.sass'
 
-// 添加激活状态样式
-.nav-button
-  &.active
-    color: #409EFF
-    font-weight: bold
-    border-bottom: 2px solid #409EFF
+// 确保移动端汉堡菜单在桌面端隐藏
+.mobile-menu-toggle
+    display: none
+
+@media screen and (max-width: 768px)
+    .mobile-menu-toggle
+        display: flex !important
 </style>

@@ -11,6 +11,7 @@
     align-items: center
     padding: 0 20px
     background: rgba(255, 255, 255, 0.1)
+    -webkit-backdrop-filter: blur(10px)
     backdrop-filter: blur(10px)
     border-bottom: 1px solid rgba(255, 255, 255, 0.2)
     height: 60px
@@ -18,34 +19,113 @@
 .header-left
     display: flex
     align-items: center
+    justify-content: space-between
+    flex: 1
     gap: 20px
-h1
+
+.title
     margin: 0
     color: black
     font-size: 20px
     font-weight: 500
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3)
+    white-space: nowrap
 
-.nav-menu
+.nav-buttons
+    display: flex
+    align-items: center
+    gap: 15px
+
+.nav-button
+    color: rgba(0, 0, 0, 0.8) !important
+    font-weight: 500
+    padding: 8px 16px
+    border-radius: 8px
+    transition: all 0.3s ease
+    white-space: nowrap
+
+    &:hover
+        background: rgba(255, 255, 255, 0.2)
+        color: #409EFF !important
+
+    &.active
+        color: #409EFF !important
+        font-weight: bold
+        background: rgba(64, 158, 255, 0.1)
+
+// 移动端汉堡菜单按钮
+.mobile-menu-toggle
+    color: rgba(0, 0, 0, 0.8) !important
+    font-size: 20px
+    padding: 8px
+    border-radius: 8px
+    transition: all 0.3s ease
+
+    &:hover
+        background: rgba(255, 255, 255, 0.2)
+
+// 移动端导航抽屉样式
+.mobile-nav-drawer
+    :deep(.el-drawer__header)
+        background: rgba(255, 255, 255, 0.1)
+        -webkit-backdrop-filter: blur(10px)
+        backdrop-filter: blur(10px)
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2)
+        margin-bottom: 0
+        padding: 20px
+
+    :deep(.el-drawer__body)
+        padding: 0
+        background: rgba(255, 255, 255, 0.05)
+
+.mobile-nav-content
+    padding: 20px 0
+
+.mobile-nav-menu
     background: transparent
     border: none
-:deep(.el-menu-item)
-    color: #fff
-    &:hover, &.is-active
-        background: rgba(255, 255, 255, 0.1)
-        color: #409EFF
+
+    :deep(.el-menu-item)
+        color: rgba(0, 0, 0, 0.8)
+        font-weight: 500
+        padding: 15px 20px
+        margin: 5px 10px
+        border-radius: 8px
+        transition: all 0.3s ease
+
+        &:hover
+            background: rgba(255, 255, 255, 0.2)
+            color: #409EFF
+
+        &.is-active
+            background: rgba(64, 158, 255, 0.1)
+            color: #409EFF
+            font-weight: bold
+
+        .el-icon
+            margin-right: 10px
+            font-size: 18px
+
+.header-right
+    display: flex
+    align-items: center
 
 .user-info
     display: flex
     align-items: center
     gap: 8px
-    color: #fff
+    color: rgba(0, 0, 0, 0.8)
     cursor: pointer
     padding: 5px 10px
-    border-radius: 4px
+    border-radius: 8px
     transition: all 0.3s
+    
     &:hover
-        background: rgba(255, 255, 255, 0.1)
+        background: rgba(255, 255, 255, 0.2)
+
+    span
+        font-weight: 500
+        white-space: nowrap
 
 .main-content
     padding: 20px
@@ -53,6 +133,7 @@ h1
 
 :deep(.el-dropdown-menu)
     background: rgba(255, 255, 255, 0.9)
+    -webkit-backdrop-filter: blur(10px)
     backdrop-filter: blur(10px)
     border: 1px solid rgba(255, 255, 255, 0.2)
     border-radius: 8px
@@ -73,21 +154,156 @@ h1
 .fade-leave-to
     opacity: 0
 
+// 移动端适配
 @media screen and (max-width: 768px)
-.header
-    padding: 0 10px
-.header-left
-    h1
+    .header
+        padding: 0
+        height: 55px
+
+    .title
         font-size: 18px
-.main-content
-    padding: 10px
+
+    .nav-buttons
+        display: none
+
+    .mobile-menu-toggle
+        display: flex !important
+
+    .main-content
+        padding: 0 !important
+
+    // 移动端特定的容器和布局设置
+    .backside-container
+        .main-content
+            padding: 0 !important
+
+    :deep(.el-container)
+        padding: 0 !important
+
+    :deep(.el-main)
+        padding: 0 !important
+        width: 100% !important
+        margin: 0 !important
+
+    :deep(.main-content)
+        padding: 0 !important
+
+    :deep(div.cell)
+        padding: 0 !important
+
+    // 移除移动端按钮的margin
+    :deep(.el-button)
+        margin: 0 !important
+
+    :deep(.el-table .el-button)
+        margin: 0 !important
+
+    :deep(.cell .el-button)
+        margin: 0 !important
+
+    // 移动端表格优化
+    :deep(.el-table)
+        margin: 0 !important
+
+        .el-table__header-wrapper,
+        .el-table__body-wrapper
+            margin: 0 !important
+
+        .cell
+            padding: 5px !important
+
+    // 移动端卡片和容器优化
+    :deep(.el-card)
+        margin: 0 !important
+
+        .el-card__body
+            padding: 10px !important
+
+    // 移动端对话框优化
+    :deep(.el-dialog)
+        margin: 0 !important
+
+        .el-dialog__body
+            padding: 10px !important
 
 @media screen and (max-width: 480px)
-.header-left
-    h1
+    .header
+        padding: 0
+        height: 50px
+
+    .title
         font-size: 16px
-.nav-menu
-    :deep(.el-menu-item)
-        padding: 0 10px
-.main-content
-    padding: 5px
+
+    .header-left
+        gap: 10px
+
+    .article-container
+        padding: 0 !important
+
+    .el-main
+        padding: 0 !important
+
+    .user-info
+        padding: 0
+        gap: 6px
+
+        span
+            display: none
+
+    .main-content
+        padding: 0 !important
+
+    .backside-container
+        .main-content
+            padding: 0 !important
+
+    .mobile-nav-drawer
+        :deep(.el-drawer)
+            width: 90% !important
+
+    // 进一步移除小屏幕按钮间距
+    :deep(.el-button)
+        margin: 0 !important
+        padding: 5px 8px !important
+
+    :deep(.el-table .el-button)
+        margin: 0 !important
+        padding: 4px 6px !important
+
+    :deep(.cell)
+        padding: 0 !important
+
+        .el-button
+            margin: 0 !important
+
+@media screen and (max-width: 360px)
+    .header
+        padding: 0
+
+    .title
+        font-size: 14px
+
+    .main-content
+        padding: 0 !important
+
+    .backside-container
+        .main-content
+            padding: 0 !important
+
+    // 超小屏幕优化
+    :deep(.el-button)
+        margin: 0 !important
+        padding: 3px 5px !important
+        font-size: 12px !important
+
+    :deep(.el-table)
+        .el-button
+            margin: 0 !important
+            padding: 2px 4px !important
+
+    :deep(.cell)
+        padding: 0 !important
+
+    :deep(.el-table__body-wrapper)
+        .cell
+            padding: 2px !important
