@@ -1,52 +1,31 @@
-@use "variables" as *
+// ========================================
+// Home 页面样式 - 使用模块化系统
+// ========================================
+@use "config" as *
+@use "glass" as glass
+@use "theme" as theme
+@use "components" as comp
+@use "responsive" as resp
+@use "animations" as anim
 
-// linear主题色,可以更换成暗色
-// #1B1E28,#A6ACCD,#1B1E28,#A6ACCD,#ADD7FF,#1B1E28
-
-// 主题背景样式（从AppHeader.sass移植）
-.light, .dark
-    min-height: 100vh
-    width: 100%
-    background-position: center center
-    background-size: cover
-    transition: all 0.5s
-    margin: 0
-    padding: 0
-    a
-        text-decoration: none
-        color: inherit
-
-.light
-    background-image: url("@/bgimage/light/lightimg4.jpg")
-    color: #303133
-    a
-        color: #303133
-
-.dark
-    background-image: url("@/bgimage/dark/darkimg.jpg")
-    color: #fff
-    a
-        color: #fff
-    h1
-        color: #fff
-
-.el-tabs__content
-    height: 100%
-
-.el-header
-    margin-bottom: 0 !important
-    width: 100% !important
-    margin: 0
-    padding: 0 !important
-    height: auto !important
+// 主题样式通过 _theme.sass 全局定义，无需重复定义
 
 .home-container
     min-height: 100vh
     width: 100%
-    // Match header background color
-    background: rgba(255, 255, 255, 0.1)
-    -webkit-backdrop-filter: blur(10px) // Safari 支持
-    backdrop-filter: blur(10px)
+    @include glass.glass-effect(0.1, 10px)
+
+// Element Plus 组件样式覆盖
+.el-tabs__content
+    height: 100%
+
+    el-aside
+        height: 100%
+
+.el-header
+    width: 100% !important
+    padding: 0 !important
+    height: auto !important
 
 .content-container
     padding: 15px
@@ -146,7 +125,6 @@
 
 // 桌面端侧边栏
 .desktop-aside
-    background: rgba(255, 255, 255, 0.85)
     -webkit-backdrop-filter: blur(20px)
     backdrop-filter: blur(20px)
     border-right: 1px solid rgba(0, 0, 0, 0.1)

@@ -1,87 +1,42 @@
-@use "variables" as *
+// ========================================
+// Detail 页面样式 - 使用模块化系统
+// ========================================
+@use "config" as *
+@use "glass" as glass
+@use "theme" as theme
+@use "components" as comp
+@use "responsive" as resp
+@use "animations" as anim
 
-// Linear主题配色
-$linear-primary: #5e72e4
-$linear-secondary: #8b5cf6
-$linear-accent: #06d6a0
-$linear-neutral: #f8f9fa
-$linear-dark: #11181c
-$linear-border: rgba(255, 255, 255, 0.1)
-$linear-glass: rgba(255, 255, 255, 0.05)
-
-// 主题背景样式
-.light, .dark
-    min-height: 100vh
-    background-position: center center
-    background-size: cover
-    transition: all 0.5s ease-in-out
-    position: relative
-
-    &::before
-        content: ''
-        position: absolute
-        top: 0
-        left: 0
-        right: 0
-        bottom: 0
-        background: linear-gradient(135deg, rgba(94, 114, 228, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%)
-        -webkit-backdrop-filter: blur(1px)
-        backdrop-filter: blur(1px)
-        z-index: 0
-
-.light
-    background-image: url("@/bgimage/light/lightimg4.jpg")
-    color: $linear-dark
-
-    &::before
-        background: linear-gradient(135deg, rgba(248, 249, 250, 0.3) 0%, rgba(255, 255, 255, 0.2) 100%)
-
-.dark
-    background-image: url("@/bgimage/dark/darkimg.jpg")
-    color: $linear-neutral
-
-    &::before
-        background: linear-gradient(135deg, rgba(17, 24, 28, 0.4) 0%, rgba(0, 0, 0, 0.3) 100%)
+// 主题样式通过主题模块管理
 
 .detail-container
     min-height: 100vh
     position: relative
-    z-index: 1
+    z-index: $z-index-base
+    @include glass.glass-effect(0.1, 10px)
 
 .detail-main-container
     min-height: 100vh
     display: flex
     flex-direction: column
     position: relative
-    z-index: 2
+    z-index: $z-index-overlay
 
 .main-content
-    padding: 2rem
-    max-width: 900px
-    margin: 0 auto
-    width: 100%
+    padding: 20px
     position: relative
-    z-index: 3
+    @include resp.responsive-container
 
-// Linear风格的文章元信息
-.article-meta
+// Linear风格的文章元信息 - 使用 detail 前缀避免样式污染
+.detail-container .article-meta
     margin-bottom: 2rem
-    padding: 1.5rem
-    background: $linear-glass
-    -webkit-backdrop-filter: blur(20px)
-    backdrop-filter: blur(20px)
-    border: 1px solid $linear-border
-    border-radius: 16px
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1)
+    @include comp.card-base(1.5rem)
     display: flex
     flex-wrap: wrap
     gap: 1.5rem
     align-items: center
-    transition: all 0.3s ease
-
-    &:hover
-        transform: translateY(-2px)
-        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15)
+    @include anim.fade-in-up
 
     .meta-item
         display: flex
@@ -101,37 +56,35 @@ $linear-glass: rgba(255, 255, 255, 0.05)
             flex-wrap: wrap
 
             .article-tag
-                background: linear-gradient(135deg, $linear-primary 0%, $linear-secondary 100%)
-                color: white
-                border: none
-                border-radius: 20px
-                font-size: 0.8rem
-                padding: 0.25rem 0.75rem
-                font-weight: 500
+                @include comp.tag-base
 
 // Linear风格的内容卡片
 .content-wrapper
-    .content-card
-        background: $linear-glass
-        -webkit-backdrop-filter: blur(20px)
-        backdrop-filter: blur(20px)
-        border: 1px solid $linear-border
-        border-radius: 20px
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1)
-        overflow: hidden
-        transition: all 0.3s ease
+    @include anim.fade-in-up(0.6s, 0.2s)
+    position: relative
+    z-index: 1
 
-        &:hover
-            transform: translateY(-4px)
-            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.15)
+    .content-card
+        @include comp.card-base
+        overflow: hidden
+        background: rgba(255, 255, 255, 0.9)
+        @include glass.glass-effect(0.15, 15px)
+        border: 1px solid rgba(255, 255, 255, 0.2)
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1)
 
         .el-card__body
             padding: 2.5rem
+            position: relative
 
         .rendered-content
             line-height: 1.8
             font-size: 1.1rem
             color: inherit
+            position: relative
+            z-index: 2
+            white-space: pre-wrap  // 保留换行和空格
+            word-wrap: break-word  // 长单词自动换行
+            word-break: break-word // 强制换行
 
             // 标题样式
             h1, h2, h3, h4, h5, h6
@@ -195,41 +148,10 @@ $linear-glass: rgba(255, 255, 255, 0.05)
 
             // 代码块样式
             code
-                background: rgba(94, 114, 228, 0.15)
-                color: $linear-primary
-                padding: 0.4rem 0.8rem
-                border: 3px solid #8b949e
-                border-radius: 15px
-                font-family: 'Fira Code', 'Consolas', 'Monaco', monospace
-                font-size: 0.9rem
-                display: inline-block
-                margin: 0.2rem 0
-                font-weight: 500
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1)
-                transition: all 0.3s ease
-
-                &:hover
-                    border-color: $linear-primary
-                    transform: translateY(-1px)
-                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15)
+                @include comp.code-block
 
             pre
-                background: $linear-glass
-                -webkit-backdrop-filter: blur(10px)
-                backdrop-filter: blur(10px)
-                border: 4px solid #8b949e
-                border-radius: 15px
-                padding: 2rem
-                margin: 2rem 0
-                overflow-x: auto
-                position: relative
-                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1)
-                transition: all 0.3s ease
-
-                &:hover
-                    border-color: $linear-primary
-                    transform: translateY(-2px)
-                    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15)
+                @include comp.pre-block
 
                 code
                     background: none
@@ -249,52 +171,21 @@ $linear-glass: rgba(255, 255, 255, 0.05)
 
             // 引用样式
             blockquote
-                border-left: 4px solid $linear-primary
-                background: $linear-glass
-                -webkit-backdrop-filter: blur(10px)
-                backdrop-filter: blur(10px)
-                padding: 1.5rem
-                margin: 1.5rem 0
-                border-radius: 0 12px 12px 0
-                font-style: italic
+                @include comp.blockquote-base
 
 
 
 // 加载状态样式
 .loading-indicator
-    display: flex
-    justify-content: center
-    align-items: center
-    height: 200px
-    background: $linear-glass
-    -webkit-backdrop-filter: blur(20px)
-    backdrop-filter: blur(20px)
-    border: 1px solid $linear-border
-    border-radius: 16px
-    margin: 2rem 0
-
-    .el-icon
-        color: $linear-primary
-        font-size: 2rem
-
-    span
-        margin-left: 1rem
-        color: $linear-primary
-        font-weight: 500
+    @include comp.loading-indicator
 
 // 错误状态样式
 .error
-    .el-alert
-        background: rgba(245, 108, 108, 0.1)
-        -webkit-backdrop-filter: blur(20px)
-        backdrop-filter: blur(20px)
-        border: 1px solid rgba(245, 108, 108, 0.3)
-        border-radius: 12px
+    @include comp.error-state
 
 // 响应式设计
-@media (max-width: 768px)
+@include resp.mobile-only
     .main-content
-        padding: 1rem
         width: 95%
 
     .article-meta
@@ -311,25 +202,4 @@ $linear-glass: rgba(255, 255, 255, 0.05)
     .rendered-content
         font-size: 1rem
 
-        h1
-            font-size: 2rem
-        h2
-            font-size: 1.5rem
-        h3
-            font-size: 1.25rem
-
-// 动画效果
-@keyframes fadeInUp
-    from
-        opacity: 0
-        transform: translateY(30px)
-    to
-        opacity: 1
-        transform: translateY(0)
-
-.article-meta,
-.content-wrapper
-    animation: fadeInUp 0.6s ease-out
-
-.content-wrapper
-    animation-delay: 0.2s
+// 动画效果通过动画模块管理

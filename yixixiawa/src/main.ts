@@ -6,6 +6,8 @@ import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import './style.css'
+// 导入全局主题样式
+import './sass/_index.sass'
 import './utils/apiTest' // 引入API测试
 import './utils/contentDebug' // 引入Content API调试工具
 

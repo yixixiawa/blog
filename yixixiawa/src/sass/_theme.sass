@@ -1,0 +1,124 @@
+// ========================================
+// 主题管理模块
+// ========================================
+@use "config" as *
+@use "glass" as *
+
+// 主题基础样式
+@mixin theme-base
+    min-height: 100vh
+    background-position: center center
+    background-size: cover
+    transition: $transition-slow
+    position: relative
+    
+    &::before
+        content: ''
+        position: absolute
+        top: 0
+        left: 0
+        right: 0
+        bottom: 0
+        -webkit-backdrop-filter: blur(1px)
+        backdrop-filter: blur(1px)
+        z-index: $z-index-base
+
+// 浅色主题
+@mixin light-theme($bg-image: "@/bgimage/light/lightimg4.jpg")
+    @include theme-base
+    background-image: url($bg-image)
+    color: $linear-dark
+    
+    &::before
+        background: linear-gradient(135deg, rgba(248, 249, 250, 0.3) 0%, rgba(255, 255, 255, 0.2) 100%)
+
+// 深色主题
+@mixin dark-theme($bg-image: "@/bgimage/dark/darkimg.jpg")
+    @include theme-base
+    background-image: url($bg-image)
+    color: $linear-neutral
+    &::before
+        background: linear-gradient(135deg, rgba(17, 24, 28, 0.4) 0%, rgba(0, 0, 0, 0.3) 100%)
+
+// 全局主题样式定义
+.light, .dark
+    min-height: 100vh
+    width: 100%
+    background-position: center center
+    background-size: cover
+    transition: all 0.5s ease-in-out
+    position: relative
+    margin: 0
+    padding: 0
+
+    a
+        text-decoration: none
+        color: inherit
+
+    &::before
+        content: ''
+        position: absolute
+        top: 0
+        left: 0
+        right: 0
+        bottom: 0
+        -webkit-backdrop-filter: blur(1px)
+        backdrop-filter: blur(1px)
+        z-index: 0
+
+.light
+    background-image: url("@/bgimage/light/lightimg4.jpg")
+    color: $linear-dark
+
+    &::before
+        background: linear-gradient(135deg, rgba(248, 249, 250, 0.3) 0%, rgba(255, 255, 255, 0.2) 100%)
+
+.dark
+    background-image: url("@/bgimage/dark/darkimg.jpg")
+    color: $linear-neutral
+
+    &::before
+        background: linear-gradient(135deg, rgba(17, 24, 28, 0.4) 0%, rgba(0, 0, 0, 0.3) 100%)
+
+    h1
+        color: $linear-neutral
+
+// 主题切换器
+@mixin theme-switcher
+    .light
+        @include light-theme
+    
+    .dark
+        @include dark-theme
+
+// 主题感知的玻璃效果
+@mixin theme-aware-glass
+    .light &
+        @include glass-effect(0.1, 20px, 0.2)
+    
+    .dark &
+        @include glass-effect(0.05, 20px, 0.1)
+
+// 主题感知的文本颜色
+@mixin theme-text($light-color: $linear-dark, $dark-color: $linear-neutral)
+    .light &
+        color: $light-color
+    
+    .dark &
+        color: $dark-color
+
+// 主题感知的边框
+@mixin theme-border($light-border: rgba(0, 0, 0, 0.1), $dark-border: rgba(255, 255, 255, 0.1))
+    .light &
+        border-color: $light-border
+    
+    .dark &
+        border-color: $dark-border
+
+// 主题感知的阴影
+@mixin theme-shadow($light-shadow: $box-shadow-light, $dark-shadow: 0 8px 32px rgba(0, 0, 0, 0.3))
+    .light &
+        box-shadow: $light-shadow
+    
+    .dark &
+        box-shadow: $dark-shadow

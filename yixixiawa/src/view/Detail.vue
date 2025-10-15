@@ -40,13 +40,10 @@
             </div>
           </el-card>
         </div>
-
         <div v-else-if="!loading && !error" class="error">
           <el-alert title="未找到内容" type="warning" show-icon />
         </div>
         
-
-
       </el-main>
     </el-container>
   </div>
@@ -95,8 +92,8 @@ const renderedContent = computed(() => {
   try {
     // 配置 marked 选项
     marked.setOptions({
-      breaks: true,
-      gfm: true,
+      breaks: true,        // 启用 GFM 换行
+      gfm: true           // 启用 GitHub Flavored Markdown
     })
     
     const rendered = marked(content)
@@ -105,6 +102,7 @@ const renderedContent = computed(() => {
     
   } catch (error) {
     console.error('Markdown渲染错误:', error)
+    // 如果 markdown 渲染失败，至少保证换行正常显示
     return content.replace(/\n/g, '<br>')
   }
 })
@@ -127,7 +125,6 @@ const getDetailData = async () => {
     }
 
     const response = await ContentItem.getArticleByIdWithoutToken(articleId)
-    console.log('Detail API Response:', response)
 
     if (response && response.code === 200 && response.data) {
       detailData.value = response.data
@@ -164,61 +161,70 @@ onMounted(() => {
 })
 </script>
 
-<style lang="sass" scoped>
+<!-- 非scoped样式用于导入模块化SASS -->
+<style lang="sass">
 @use "@/sass/Detail.sass"
+</style>
 
-// 使用 :deep() 来穿透 scoped 样式，应用到动态内容
-.rendered-content
-    :deep(code)
-        background: rgba(94, 114, 228, 0.15) !important
-        color: #5e72e4 !important
-        padding: 0.4rem 0.8rem !important
-        border: 3px solid #8b949e !important
-        border-radius: 15px !important
-        font-family: 'Fira Code', 'Consolas', 'Monaco', monospace !important
-        font-size: 0.9rem !important
-        display: inline-block !important
-        margin: 0.2rem 0 !important
-        font-weight: 500 !important
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important
-        transition: all 0.3s ease !important
+<!-- scoped样式用于组件特定的样式，防止污染 -->
+<style lang="sass" scoped>
+// 组件容器样式 - 确保只作用于当前组件
+.detail-container
+    min-height: 100vh
+    position: relative
+    z-index: 1
 
-    :deep(pre)
-        background: rgba(255, 255, 255, 0.05) !important
-        -webkit-backdrop-filter: blur(10px) !important
-        backdrop-filter: blur(10px) !important
-        border: 3px solid #8b949e !important
-        border-radius: 15px !important
-        padding: 1rem !important
-        margin: 1rem 0 !important
-        overflow-x: auto !important
-        position: relative !important
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1) !important
-        transition: all 0.3s ease !important
+// 防止样式污染的保护性样式
+.detail-main-container
+    min-height: 100vh
+    display: flex
+    flex-direction: column
+    position: relative
+    z-index: 2
+    
+    // 确保内容区域独立
+    .main-content
+        position: relative
+        z-index: 3
 
-    :deep(pre code)
-        background: none !important
-        color: inherit !important
-        padding: 0 !important
-        border: none !important
-        border-radius: 0 !important
-        display: block !important
-        margin: 0 !important
-        font-weight: normal !important
-        box-shadow: none !important
+// 文章元信息样式 - scoped 防止污染其他页面
+.content-meta
+    margin-bottom: 2rem
+    display: flex
+    flex-wrap: wrap
+    gap: 1.5rem
+    align-items: center
+    padding: 1.5rem
+    background: rgba(255, 255, 255, 0.1)
+    border-radius: 12px
+    backdrop-filter: blur(10px)
 
-        &:hover
-            transform: none !important
-            box-shadow: none !important
-            border-color: transparent !important
+    .meta-item
+        display: flex
+        align-items: center
+        gap: 0.5rem
+        font-size: 0.9rem
+        color: inherit
+        opacity: 0.85
 
-    :deep(blockquote)
-        border-left: 4px solid #5e72e4 !important
-        background: rgba(255, 255, 255, 0.05) !important
-        -webkit-backdrop-filter: blur(10px) !important
-        backdrop-filter: blur(10px) !important
-        padding: 1.5rem !important
-        margin: 1.5rem 0 !important
-        border-radius: 0 12px 12px 0 !important
-        font-style: italic !important
+        :deep(.el-icon)
+            font-size: 1.1rem
+
+// 组件特定的覆盖样式
+.content-wrapper
+    .content-card
+        // 确保卡片样式正确应用
+        position: relative
+        z-index: 1
+        
+        .rendered-content
+            // 确保内容样式独立
+            position: relative
+            
+// Element Plus 组件样式保护
+:deep(.el-card)
+    overflow: visible
+    
+:deep(.el-card__body)
+    position: relative
 </style>

@@ -1,0 +1,149 @@
+// ========================================
+// 组件样式 Mixins 模块
+// ========================================
+@use "config" as *
+@use "glass" as *
+
+// 卡片组件
+@mixin card-base($padding: 2.5rem)
+    @include glass-card
+    padding: $padding
+    transition: $transition-base
+    
+    &:hover
+        transform: translateY(-4px)
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.15)
+
+// 按钮组件
+@mixin button-base($padding: 0.75rem 1.5rem)
+    @include glass-button
+    padding: $padding
+    border-radius: $border-radius-large
+    border: none
+    cursor: pointer
+    font-weight: 500
+    
+    &:active
+        transform: translateY(0)
+
+// 输入框组件
+@mixin input-base
+    @include glass-effect(0.05, 10px)
+    border: 2px solid transparent
+    border-radius: $border-radius-medium
+    padding: 0.75rem 1rem
+    transition: $transition-base
+    
+    &:focus
+        border-color: $linear-primary
+        outline: none
+
+// 导航菜单项
+@mixin menu-item-base
+    @include glass-effect(0.02, 10px, 0.05)
+    padding: 12px 20px
+    border-radius: $border-radius-large
+    margin: 4px 12px
+    transition: $transition-base
+    position: relative
+    overflow: hidden
+    
+    &:hover
+        @include glass-effect(0.15, 10px, 0.1)
+        transform: translateX(5px)
+        box-shadow: $box-shadow-medium
+    
+    &.is-active
+        @include glass-effect(0.2, 15px, 0.15)
+        color: $linear-primary
+        font-weight: 600
+        box-shadow: 0 6px 20px rgba(94, 114, 228, 0.2)
+
+// 标签组件
+@mixin tag-base($padding: 0.25rem 0.75rem)
+    background: linear-gradient(135deg, $linear-primary 0%, $linear-secondary 100%)
+    color: white
+    border: none
+    border-radius: $border-radius-xxl
+    font-size: 0.8rem
+    padding: $padding
+    font-weight: 500
+
+// 徽章组件
+@mixin badge-base
+    @include glass-effect(0.1, 5px)
+    border-radius: $border-radius-medium
+    padding: 2px 6px
+    font-size: 0.8rem
+
+// 加载指示器
+@mixin loading-indicator
+    display: flex
+    justify-content: center
+    align-items: center
+    height: 200px
+    @include glass-card
+    
+    .el-icon
+        color: $linear-primary
+        font-size: 2rem
+    
+    span
+        margin-left: 1rem
+        color: $linear-primary
+        font-weight: 500
+
+// 错误状态
+@mixin error-state
+    .el-alert
+        background: rgba(245, 108, 108, 0.1)
+        -webkit-backdrop-filter: blur(20px)
+        backdrop-filter: blur(20px)
+        border: 1px solid rgba(245, 108, 108, 0.3)
+        border-radius: $border-radius-large
+
+// 代码块样式
+@mixin code-block
+    background: rgba(94, 114, 228, 0.15)
+    color: $linear-primary
+    padding: 0.4rem 0.8rem
+    border: 3px solid #8b949e
+    border-radius: $border-radius-large
+    font-family: $font-family-code
+    font-size: 0.9rem
+    display: inline-block
+    margin: 0.2rem 0
+    font-weight: 500
+    box-shadow: $box-shadow-light
+    transition: $transition-base
+    
+    &:hover
+        border-color: $linear-primary
+        transform: translateY(-1px)
+        box-shadow: $box-shadow-medium
+
+// 预格式化代码块
+@mixin pre-block
+    @include glass-effect(0.05, 10px)
+    border: 4px solid #8b949e
+    border-radius: $border-radius-large
+    padding: 2rem
+    margin: 2rem 0
+    overflow-x: auto
+    position: relative
+    box-shadow: $box-shadow-heavy
+    transition: $transition-base
+    
+    &:hover
+        border-color: $linear-primary
+        transform: translateY(-2px)
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15)
+
+// 引用块
+@mixin blockquote-base
+    border-left: 4px solid $linear-primary
+    @include glass-effect(0.05, 10px)
+    padding: 1.5rem
+    margin: 1.5rem 0
+    border-radius: 0 $border-radius-large $border-radius-large 0
+    font-style: italic

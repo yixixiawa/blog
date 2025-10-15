@@ -1,0 +1,93 @@
+// ========================================
+// SASS 模块系统主入口文件
+// ========================================
+// 导入所有核心模块，提供统一的访问接口
+
+// 核心配置 - 变量和基础设置
+@forward "config"
+
+// 玻璃效果 Mixins
+@forward "glass"
+
+// 主题管理 Mixins
+@forward "theme"
+
+// 组件样式 Mixins
+@forward "components"
+
+// 响应式工具 Mixins
+@forward "responsive"
+
+// 动画效果 Mixins
+@forward "animations"
+
+// 快速导入所有模块的便利接口
+@use "config" as *
+@use "glass" as glass
+@use "theme" as theme
+@use "components" as comp
+@use "responsive" as resp
+@use "animations" as anim
+
+// 全局基础样式重置
+*
+    box-sizing: border-box
+
+html, body
+    margin: 0
+    padding: 0
+    font-family: $font-family-base
+    line-height: 1.6
+
+// 移除列表默认样式
+ul, ol
+    list-style: none
+    padding: 0
+    margin: 0
+
+li
+    list-style: none
+
+// 应用页面进入动画
+@include anim.page-enter-animations
+
+// 全局工具类
+.glass-card
+    @include glass.glass-card
+
+.glass-button
+    @include glass.glass-button
+
+.fade-in-up
+    @include anim.animation-fade-in-up
+
+.fade-in-left
+    @include anim.animation-fade-in-left
+
+.fade-in-right
+    @include anim.animation-fade-in-right
+
+.hover-lift
+    @include anim.hover-lift
+
+.hover-scale
+    @include anim.hover-scale
+
+// 响应式工具类
+.hide-mobile
+    @include resp.hide-on-mobile
+
+.hide-tablet
+    @include resp.hide-on-tablet
+
+.hide-desktop
+    @include resp.hide-on-desktop
+
+.show-mobile
+    @include resp.show-on-mobile
+
+.show-tablet
+    @include resp.show-on-tablet
+
+.show-desktop
+    @include resp.show-on-desktop

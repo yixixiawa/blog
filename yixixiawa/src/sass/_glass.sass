@@ -1,0 +1,66 @@
+// ========================================
+// 玻璃效果 Mixins 模块
+// ========================================
+@use "config" as *
+
+// 基础玻璃效果
+@mixin glass-effect($opacity: 0.05, $blur: 20px, $border-opacity: 0.1)
+    background: rgba(255, 255, 255, $opacity)
+    -webkit-backdrop-filter: blur($blur)
+    backdrop-filter: blur($blur)
+    border: 1px solid rgba(255, 255, 255, $border-opacity)
+
+// 增强玻璃效果（带阴影）
+@mixin glass-card($opacity: 0.05, $blur: 20px, $shadow: $box-shadow-heavy)
+    @include glass-effect($opacity, $blur)
+    box-shadow: $shadow
+    border-radius: $border-radius-xl
+
+// 玻璃按钮效果
+@mixin glass-button($hover-opacity: 0.15)
+    @include glass-effect(0.05, 10px)
+    transition: $transition-base
+    
+    &:hover
+        background: rgba(255, 255, 255, $hover-opacity)
+        transform: translateY(-2px)
+        box-shadow: $box-shadow-medium
+
+// 玻璃导航效果
+@mixin glass-nav($opacity: 0.1, $blur: 15px)
+    @include glass-effect($opacity, $blur)
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1)
+
+// 玻璃侧边栏效果
+@mixin glass-sidebar($opacity: 0.05, $blur: 20px)
+    @include glass-effect($opacity, $blur)
+    border-right: 1px solid $linear-border
+
+// 玻璃模态框效果
+@mixin glass-modal($opacity: 0.1, $blur: 25px)
+    @include glass-effect($opacity, $blur)
+    border-radius: $border-radius-xxl
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15)
+
+// 渐变玻璃覆盖层
+@mixin glass-overlay($direction: 135deg, $start-color: rgba(255, 255, 255, 0.1), $end-color: rgba(255, 255, 255, 0.05))
+    &::before
+        content: ''
+        position: absolute
+        top: 0
+        left: 0
+        right: 0
+        bottom: 0
+        background: linear-gradient($direction, $start-color 0%, $end-color 100%)
+        pointer-events: none
+        z-index: 0
+
+// 响应式玻璃效果
+@mixin glass-responsive($mobile-blur: 10px, $desktop-blur: 20px)
+    @media screen and (max-width: $screen-sm)
+        -webkit-backdrop-filter: blur($mobile-blur)
+        backdrop-filter: blur($mobile-blur)
+    
+    @media screen and (min-width: $screen-sm)
+        -webkit-backdrop-filter: blur($desktop-blur)
+        backdrop-filter: blur($desktop-blur)
