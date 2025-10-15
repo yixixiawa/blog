@@ -8,161 +8,82 @@
 @use "responsive" as resp
 @use "animations" as anim
 
+// 组件重置
+.sidebar-menu *
+    padding: 0
+    list-style: none
+
 .sidebar-menu
-    // 基础尺寸和透明毛玻璃效果
     width: 100%
     height: 100%
     padding: 0
-    background: rgba(255, 255, 255, 0.05)
-    -webkit-backdrop-filter: blur(20px) saturate(180%)
-    backdrop-filter: blur(20px) saturate(180%)
-    border-right: 1px solid rgba(255, 255, 255, 0.15)
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1)
-    position: relative
-    
-    // 轻微的渐变覆盖层，保持透明度
-    &::before
-        content: ''
-        position: absolute
-        top: 0
-        left: 0
-        right: 0
-        bottom: 0
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%)
-        pointer-events: none
-        z-index: 0
+    // 增强玻璃效果，提高可见性
+    background: rgba(255, 255, 255, 0.2)
+    -webkit-backdrop-filter: blur(25px)
+    backdrop-filter: blur(25px)
+    border-right: 1px solid rgba(255, 255, 255, 0.3)
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15)
+    position: relativeimportant
 
-    .sidebar-menu
-        border-right: none
-        background: transparent
-        width: 100%
-        position: relative
-        z-index: $z-index-overlay
-
-        .el-menu-item
-            // 更透明的菜单项效果，适应背景
-            background: rgba(255, 255, 255, 0.08)
-            -webkit-backdrop-filter: blur(10px)
-            backdrop-filter: blur(10px)
-            border: 1px solid rgba(255, 255, 255, 0.12)
-            border-radius: $border-radius-large
-            margin: 4px 12px
-            padding: 12px 20px
-            transition: $transition-base
-            position: relative
-            overflow: hidden
-            @include anim.fade-in-left
-            
-            &:hover
-                background: rgba(94, 114, 228, 0.15)
-                -webkit-backdrop-filter: blur(15px)
-                backdrop-filter: blur(15px)
-                transform: translateX(5px)
-                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1)
-                border-color: rgba(255, 255, 255, 0.2)
-
-            &.is-active
-                background: rgba(94, 114, 228, 0.3)
-                -webkit-backdrop-filter: blur(25px)
-                backdrop-filter: blur(25px)
-                color: $linear-primary
-                font-weight: 600
-                box-shadow: 0 6px 20px rgba(94, 114, 228, 0.4)
-                border-color: rgba(94, 114, 228, 0.5) !important
-
-        .tag-item
-            display: flex
-            align-items: center
-            width: 100%
-            gap: 8px
-
-            .tag-color
-                width: 12px
-                height: 12px
-                border-radius: $border-radius-circle
-                flex-shrink: 0
-                box-shadow: $box-shadow-light
-
-            .tag-name
-                flex: 1
-                overflow: hidden
-                text-overflow: ellipsis
-                white-space: nowrap
-
-            .tag-badge
-                background: rgba(255, 255, 255, 0.15)
-                -webkit-backdrop-filter: blur(8px)
-                backdrop-filter: blur(8px)
-                border: 1px solid rgba(255, 255, 255, 0.2)
-                border-radius: $border-radius-medium
-                padding: 2px 8px
-                font-size: 0.75rem
-                font-weight: 500
-                margin-left: auto
-
-// 主题感知样式 - 保持透明让背景图片透过
-.light .blog-aside
-    background: rgba(255, 255, 255, 0.06)
-    border-right-color: rgba(255, 255, 255, 0.15)
-    
-    &::before
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.02) 100%)
-    
     .el-menu-item
-        background: rgba(255, 255, 255, 0.1)
-        border-color: rgba(255, 255, 255, 0.15)
-        
+        background: rgba(255, 255, 255, 0.08) !important
+        @include theme.theme-text(rgba(0, 0, 0, 0.8), rgba(255, 255, 255, 0.9))
+        border-radius: $border-radius-medium
+        transition: all 0.3s ease
+        border: 1px solid rgba(255, 255, 255, 0.1)
+        -webkit-backdrop-filter: blur(10px)
+        backdrop-filter: blur(10px)
+        margin-bottom: 5px
+        // 悬停效果
         &:hover
-            background: rgba(94, 114, 228, 0.12)
-            border-color: rgba(94, 114, 228, 0.25)
-
-.dark .blog-aside
-    background: rgba(0, 0, 0, 0.15)
-    border-right-color: rgba(255, 255, 255, 0.1)
-    
-    &::before
-        background: linear-gradient(135deg, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.02) 100%)
-    
-    .el-menu-item
-        background: rgba(0, 0, 0, 0.08)
-        border-color: rgba(255, 255, 255, 0.08)
+            background: rgba(255, 255, 255, 0.15) !important
+            @include theme.theme-text(rgba(0, 0, 0, 1), rgba(255, 255, 255, 1))
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2)
         
-        &:hover
-            background: rgba(94, 114, 228, 0.15)
-            border-color: rgba(94, 114, 228, 0.25)
+        // 选中状态 - 蓝色背景
+        &.is-active
+            background: rgba(64, 158, 255, 0.8) !important
+            color: #ffffff !important
+            border-color: rgba(64, 158, 255, 1) !important
+            box-shadow: 0 4px 20px rgba(64, 158, 255, 0.4)
 
-.dark .blog-aside
-    background: rgba(0, 0, 0, 0.15)
-    border-right-color: rgba(255, 255, 255, 0.1)
-    
-    &::before
-        background: linear-gradient(135deg, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.02) 100%)
-    
-    .el-menu-item
-        background: rgba(0, 0, 0, 0.08)
-        border-color: rgba(255, 255, 255, 0.08)
-        
-        &:hover
-            background: rgba(94, 114, 228, 0.15)
-            border-color: rgba(94, 114, 228, 0.25)
 
-// 深度选择器样式
-:deep(.el-menu)
-    background: transparent !important
-    padding: 0 !important
+.tag-item
+    display: flex
+    align-items: center
+    width: 100%
+    gap: 8px
 
-:deep(.el-menu-item)
-    background: transparent !important
-    padding: 0 !important
-    padding-left: 0px !important
+    .tag-color
+        width: 12px
+        height: 12px
+        border-radius: $border-radius-circle
+        flex-shrink: 0
+        box-shadow: $box-shadow-light
 
-:deep(.el-divider)
-    border-color: rgba(255, 255, 255, 0.2) !important
-    
-    .el-divider__text
+    .tag-name
+        flex: 1
+        overflow: hidden
+        text-overflow: ellipsis
+        white-space: nowrap
+        @include theme.theme-text(rgba(0, 0, 0, 0.8), rgba(255, 255, 255, 0.9))
+
+    .tag-badge
+        background: rgba(255, 255, 255, 0.15)
+        -webkit-backdrop-filter: blur(8px)
+        backdrop-filter: blur(8px)
+        border: 1px solid rgba(255, 255, 255, 0.2)
+        border-radius: $border-radius-medium
+        padding: 2px 8px
+        font-size: 0.75rem
+        font-weight: 500
+        margin-left: auto
+        @include theme.theme-text(rgba(0, 0, 0, 0.7), rgba(255, 255, 255, 0.8))
+
+@media (max-width: 768px)
+    .el-menu
+        border: none !important
+        box-shadow: none !important
         background: transparent !important
-        color: inherit !important
-
-// 响应式设计
-.blog-aside
-    @include resp.responsive-sidebar
+        -webkit-backdrop-filter: none !important
+        backdrop-filter: none !important        
